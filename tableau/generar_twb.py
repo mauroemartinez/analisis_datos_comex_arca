@@ -360,7 +360,8 @@ def primero(nombre: str, campo: str, peso_de: str = "c_peso") -> str:
     k, peso, base = dim(campo), calc(peso_de), suma("FOB últimos 12 meses")
     return hoja(nombre, [k, peso, base], vista=primeros(k, 1, f"SUM({U})"), estilo=CELDA_DE_TARJETA,
                 panes=pane("Text", [("text", k), ("text", peso)], estilo_marca=ETIQUETAS,
-                           etiqueta_xml=etiqueta(run(valor(k), d.TINTA, 15, F_MEDIA), SALTO, run(valor(peso), d.SECUNDARIO, 11))))
+                           etiqueta_xml=etiqueta(run(valor(k), d.TINTA, 12, F_MEDIA), run("  " + valor(peso), d.SECUNDARIO, 10))))
+    # Un solo renglón: en la web, Tableau dibuja la letra algo más grande y dos renglones no entran (sale ####)
 
 
 def ancho_de_nombres(i, px_: int) -> str:

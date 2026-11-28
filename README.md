@@ -17,7 +17,7 @@ With this repository you can:
 2. **Turn it into compressed Parquet and merge it into a single history**, as small as possible (2018 to today, about 2 GB), queried in seconds with DuckDB or Polars.
 3. **Explore it on the same page as the link above, but with your data and on your computer:** open the files you downloaded and filter by importer, NCM code, country, customs office and dates, with charts and CSV export. Nothing is uploaded anywhere.
 4. **Query it with Python or SQL** and export it to Excel.
-5. **See it in Tableau:** a five-page dashboard of Argentina's imports from 2019 to 2026, generated from code ([below](#tableau-dashboard)).
+5. **See it in Tableau:** a five-page dashboard of Argentina's imports from 2019 to 2026, generated from code: [live on Tableau Public](https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama), with [the code below](#tableau-dashboard) and [a side-by-side with Power BI](#power-bi-and-tableau-side-by-side).
 
 Step by step, with screenshots: [docs/TUTORIAL.en.md](docs/TUTORIAL.en.md).
 
@@ -43,6 +43,8 @@ Python with DuckDB, Polars, pandas and PyArrow over Parquet (zstd); Jupyter note
 
 ![Panorama page of the Tableau dashboard](tableau/capturas/1-panorama.png)
 
+**Live:** [Tableau Public](https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama).
+
 `tableau/` builds a five-page Tableau dashboard of Argentina's imports from 2019 to 2026, entirely from code:
 
 1. `preparar_datos.py`: DuckDB reads the ARCA history (655 million rows, one per tariff concept), keeps one row per item (43 million) and writes a summary of about 540,000 rows by month, HS chapter, origin and transport mode, as CSV and as a Tableau Hyper extract. It runs in under two minutes.
@@ -56,6 +58,35 @@ Pages: Panorama, Orígenes (origins: map, who gained and lost share since 2019),
 | ![Origins](tableau/capturas/2-origenes.png) | ![Products](tableau/capturas/3-productos.png) | ![Logistics](tableau/capturas/4-logistica.png) | ![Method](tableau/capturas/5-metodo.png) |
 
 To rebuild it: `pip install -r tableau/requirements.txt`, then `python tableau/preparar_datos.py` (needs `Data/impo_historico.parquet`), `python tableau/fondos.py` (needs the IBM Plex Sans and Newsreader fonts, from Google Fonts, in `tableau/marca/fuentes/`; they are not versioned) and `python tableau/generar_twb.py`, and open `tableau/importaciones_argentina.twb` with Tableau Public Desktop.
+
+## Power BI and Tableau, side by side
+
+The same brand and the same kind of data (import records), built with each tool:
+
+<table>
+  <tr>
+    <th width="50%"><img src="https://img.icons8.com/color/48/power-bi.png" width="26" alt="" align="absmiddle"> Power BI</th>
+    <th width="50%"><img src="https://img.icons8.com/color/48/tableau-software.png" width="26" alt="" align="absmiddle"> Tableau</th>
+  </tr>
+  <tr>
+    <td><img src="assets/power-bi-vs-tableau/power-bi.gif" alt="Power BI report"></td>
+    <td><img src="assets/power-bi-vs-tableau/tableau.gif" alt="Tableau dashboard"></td>
+  </tr>
+  <tr>
+    <td><a href="https://github.com/mauroemartinez/Latam_Imports_Market_Intelligence">Latin American imports market intelligence</a></td>
+    <td><a href="https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama">Argentina's imports, on Tableau Public</a></td>
+  </tr>
+</table>
+
+What changed between building one and the other:
+
+- **The model.** Power BI revolves around the semantic model: star schema, relationships and DAX measures reused by every page. Tableau revolves around the data source and the view: a Hyper extract, and calculations that live in each sheet (LOD expressions and table calculations).
+- **Filters.** In Power BI every visual filters the others by default. In Tableau each interaction is a filter action you define, and the order of operations matters: a "top N" filter is computed before an action filter, so a "top product" card does not follow a click unless you design it to.
+- **The look.** Both reach the same glass design the same way: one background image per page with the panels, titles and brand fonts, and transparent visuals on top. Power BI styles all visuals at once with a JSON theme; Tableau gives finer control of each mark (a dark map with the base layers off, dashed reference lines) but is formatted sheet by sheet, and Tableau Public renders text slightly larger than Desktop, so text needs extra room.
+- **As code.** Power BI's PBIP format (TMDL and PBIR) is documented. Tableau's `.twb` is XML without public documentation, but its schema ships inside the installation: that is how this repository writes the whole workbook from Python.
+- **Publishing.** Power BI needs a paid license to share, and "Publish to web" is open to anyone. Tableau Public is free, but everything on it is public and the data can be downloaded.
+
+<sub>Icons by <a href="https://icons8.com">Icons8</a>. Power BI and Tableau are trademarks of their owners.</sub>
 
 ## Structure
 

@@ -17,7 +17,7 @@ Con este repo podés:
 2. **Convertirlos a Parquet comprimido y unirlos en un solo histórico**, que ocupa lo menos posible (de 2018 a hoy, unos 2 GB) y se consulta en segundos con DuckDB o Polars.
 3. **Explorarlos en la misma página que el link de arriba, pero con tus datos y en tu compu:** abrís los archivos que bajaste y filtrás por importador, posición NCM, país, aduana y fechas, con gráficos y exportación a CSV. Nada se sube a ningún lado.
 4. **Consultarlos con Python o SQL** y exportarlos a Excel.
-5. **Verlo en Tableau:** un tablero de cinco páginas con las importaciones de Argentina de 2019 a 2026, generado desde código ([más abajo](#tablero-de-tableau)).
+5. **Verlo en Tableau:** un tablero de cinco páginas con las importaciones de Argentina de 2019 a 2026, generado desde código: [publicado en Tableau Public](https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama), con [el código más abajo](#tablero-de-tableau) y [una comparación con Power BI](#power-bi-y-tableau-uno-al-lado-del-otro).
 
 El paso a paso, con capturas: [docs/TUTORIAL.md](docs/TUTORIAL.md).
 
@@ -43,6 +43,8 @@ Python con DuckDB, Polars, pandas y PyArrow sobre Parquet (zstd); notebooks de J
 
 ![Página Panorama del tablero de Tableau](tableau/capturas/1-panorama.png)
 
+**En vivo:** [Tableau Public](https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama).
+
 `tableau/` arma un tablero de Tableau de cinco páginas con las importaciones de Argentina de 2019 a 2026, todo desde código:
 
 1. `preparar_datos.py`: DuckDB lee el histórico de ARCA (655 millones de filas, una por concepto de arancel), deja una fila por ítem (43 millones) y escribe un resumen de unas 540.000 filas por mes, capítulo, origen y vía de transporte, en CSV y como extracción Hyper de Tableau. Corre en menos de dos minutos.
@@ -56,6 +58,35 @@ Páginas: Panorama, Orígenes (mapa, quién ganó y quién perdió peso desde 20
 | ![Orígenes](tableau/capturas/2-origenes.png) | ![Productos](tableau/capturas/3-productos.png) | ![Logística](tableau/capturas/4-logistica.png) | ![Método](tableau/capturas/5-metodo.png) |
 
 Para rearmarlo: `pip install -r tableau/requirements.txt`, después `python tableau/preparar_datos.py` (necesita `Data/impo_historico.parquet`), `python tableau/fondos.py` (necesita las tipografías IBM Plex Sans y Newsreader, de Google Fonts, en `tableau/marca/fuentes/`; no se versionan) y `python tableau/generar_twb.py`, y abrir `tableau/importaciones_argentina.twb` con Tableau Public Desktop.
+
+## Power BI y Tableau, uno al lado del otro
+
+La misma marca y el mismo tipo de datos (registros de importación), armados con cada herramienta:
+
+<table>
+  <tr>
+    <th width="50%"><img src="https://img.icons8.com/color/48/power-bi.png" width="26" alt="" align="absmiddle"> Power BI</th>
+    <th width="50%"><img src="https://img.icons8.com/color/48/tableau-software.png" width="26" alt="" align="absmiddle"> Tableau</th>
+  </tr>
+  <tr>
+    <td><img src="assets/power-bi-vs-tableau/power-bi.gif" alt="Power BI report"></td>
+    <td><img src="assets/power-bi-vs-tableau/tableau.gif" alt="Tableau dashboard"></td>
+  </tr>
+  <tr>
+    <td><a href="https://github.com/mauroemartinez/Latam_Imports_Market_Intelligence">Inteligencia de mercado de importaciones en Latinoamérica</a></td>
+    <td><a href="https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama">Importaciones de Argentina, en Tableau Public</a></td>
+  </tr>
+</table>
+
+Qué cambió entre armar uno y otro:
+
+- **El modelo.** Power BI gira alrededor del modelo semántico: esquema estrella, relaciones y medidas DAX que reusan todas las páginas. Tableau gira alrededor de la fuente de datos y la vista: una extracción Hyper y cálculos que viven en cada hoja (expresiones LOD y cálculos de tabla).
+- **Los filtros.** En Power BI cada visual filtra a los demás de entrada. En Tableau cada interacción es una acción de filtro que hay que definir, y el orden de operaciones importa: un filtro de "N primeros" se calcula antes que una acción, así que una tarjeta de "principal producto" no sigue al clic salvo que se la diseñe para eso.
+- **Cómo se ve.** Los dos llegan al mismo diseño de vidrio de la misma manera: una imagen de fondo por página con los paneles, los títulos y las tipografías de la marca, y los visuales transparentes encima. Power BI les da estilo a todos los visuales de una vez con un tema en JSON; Tableau da control más fino de cada marca (un mapa oscuro sin capas base, líneas de referencia punteadas) pero se formatea hoja por hoja, y Tableau Public dibuja el texto algo más grande que Desktop, así que hay que dejarle margen.
+- **Como código.** El formato PBIP de Power BI (TMDL y PBIR) está documentado. El `.twb` de Tableau es un XML sin documentación pública, pero su esquema viene dentro de la instalación: así este repositorio escribe el libro entero desde Python.
+- **Publicar.** Power BI necesita una licencia paga para compartir, y "Publicar en la web" queda abierto a cualquiera. Tableau Public es gratis, pero todo lo que está ahí es público y los datos se pueden bajar.
+
+<sub>Íconos de <a href="https://icons8.com">Icons8</a>. Power BI y Tableau son marcas de sus dueños.</sub>
 
 ## Estructura
 
