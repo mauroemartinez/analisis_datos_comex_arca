@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Importaciones_Argentina"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5e2e778c-01a4-5f5b-ade7-2fedd07021f1"
+  }
+}

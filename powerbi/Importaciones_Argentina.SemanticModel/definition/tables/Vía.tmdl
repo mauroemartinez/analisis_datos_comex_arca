@@ -1,0 +1,48 @@
+/// Vías de transporte, con el grupo que se usa en los gráficos.
+table 'Vía'
+	lineageTag: c58aaa45-c87f-52ea-ad76-544e3f0d773e
+
+	/// Vía de transporte tal como la declara el despacho.
+	column 'Vía de transporte'
+		dataType: string
+		isKey
+		lineageTag: 85ca85a7-3678-5fa2-a51c-30a27d87301d
+		summarizeBy: none
+		sourceColumn: Vía de transporte
+
+		annotation SummarizationSetBy = User
+
+	/// Marítima, camión, aérea, ductos y el resto.
+	column 'Vía (grupo)'
+		dataType: string
+		lineageTag: 89a9f8e1-09d8-5cbd-8d45-0655e06054cf
+		summarizeBy: none
+		sourceColumn: Vía (grupo)
+		sortByColumn: 'Orden de la vía'
+
+		annotation SummarizationSetBy = User
+
+	/// Orden fijo de las vías: el mismo de los colores de la marca.
+	column 'Orden de la vía'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8c48fe63-bfff-5939-8874-3e87115ec69f
+		summarizeBy: none
+		sourceColumn: Orden de la vía
+
+		annotation SummarizationSetBy = User
+
+	partition 'Vía' = m
+		mode: import
+		queryGroup: Dimensiones
+		source =
+				let
+				    Unicas = Table.Distinct(Table.SelectColumns(Resumen, {"Vía de transporte", "Vía (grupo)"}), {"Vía de transporte"}),
+				    Grupos = {"Marítima", "Camión", "Aérea", "Ductos", "Otras y sin informar"},
+				    ConOrden = Table.AddColumn(Unicas, "Orden de la vía", each List.PositionOf(Grupos, [#"Vía (grupo)"]) + 1, Int64.Type),
+				    Tipos = Table.TransformColumnTypes(ConOrden, {{"Vía de transporte", type text}, {"Vía (grupo)", type text}, {"Orden de la vía", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

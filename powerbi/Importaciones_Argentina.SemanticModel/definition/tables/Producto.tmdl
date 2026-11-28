@@ -1,0 +1,62 @@
+/// Capítulos de la nomenclatura (dos dígitos de la posición NCM) y los rubros que los agrupan.
+table Producto
+	lineageTag: 2bf774ab-ea79-5f14-8e62-a19adf49b931
+
+	/// Nombre corto del capítulo.
+	column 'Capítulo'
+		dataType: string
+		isKey
+		lineageTag: a4e2abfc-3f3a-52d3-a87a-504b4b7ac41d
+		summarizeBy: none
+		sourceColumn: Capítulo
+
+		annotation SummarizationSetBy = User
+
+	/// Los dos dígitos iniciales de la posición NCM.
+	column 'N.º de capítulo'
+		dataType: string
+		lineageTag: aa2827ca-66c7-5876-9759-3e0bf2ca69be
+		summarizeBy: none
+		sourceColumn: N.º de capítulo
+
+		annotation SummarizationSetBy = User
+
+	/// Grupo de capítulos.
+	column Rubro
+		dataType: string
+		lineageTag: 5a2d8390-849c-5f72-893d-f99541930268
+		summarizeBy: none
+		sourceColumn: Rubro
+		sortByColumn: 'Orden del rubro'
+
+		annotation SummarizationSetBy = User
+
+	/// Rubros ordenados por lo importado en los últimos 12 meses.
+	column 'Orden del rubro'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 71528f23-bf9a-58c9-b4c4-f5fc91999a5e
+		summarizeBy: none
+		sourceColumn: Orden del rubro
+
+		annotation SummarizationSetBy = User
+
+	partition Producto = m
+		mode: import
+		queryGroup: Dimensiones
+		source =
+				let
+				    Unicos = Table.Distinct(Table.SelectColumns(Resumen, {"Capítulo", "N.º de capítulo", "Rubro"}), {"Capítulo"}),
+				    // Los rubros se ordenan por lo importado en los últimos 12 meses
+				    Ultimo = List.Max(Resumen[Fecha]),
+				    Recientes = Table.SelectRows(Resumen, each [Fecha] > Date.AddMonths(Ultimo, -12)),
+				    PorRubro = Table.Group(Recientes, {"Rubro"}, {{"FOB", each List.Sum([FOB USD]), type number}}),
+				    Ranking = Table.AddIndexColumn(Table.Sort(PorRubro, {{"FOB", Order.Descending}}), "Orden del rubro", 1, 1, Int64.Type),
+				    Unidas = Table.ExpandTableColumn(Table.NestedJoin(Unicos, {"Rubro"}, Ranking, {"Rubro"}, "R", JoinKind.LeftOuter), "R", {"Orden del rubro"}),
+				    Completas = Table.ReplaceValue(Unidas, null, 99, Replacer.ReplaceValue, {"Orden del rubro"}),
+				    Tipos = Table.TransformColumnTypes(Completas, {{"Capítulo", type text}, {"N.º de capítulo", type text}, {"Rubro", type text}, {"Orden del rubro", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

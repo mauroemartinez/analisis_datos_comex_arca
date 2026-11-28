@@ -1,0 +1,390 @@
+/// Tabla contenedora de todas las medidas del modelo.
+table Medidas
+	lineageTag: 26ca09bd-24d7-5708-bdba-f70b4f4e1368
+
+	/// Valor FOB importado, en dólares, en el contexto actual. No incluye la energía eléctrica.
+	measure 'FOB USD' = SUM ( Importaciones[FOB USD] )
+		formatString: #,0
+		displayFolder: 1. Base
+		lineageTag: cd1ab113-e594-509c-aa04-d713e8a8fcb3
+
+	/// Cantidad de ítems de despacho.
+	measure 'Ítems' = SUM ( Importaciones[Ítems] )
+		formatString: #,0
+		displayFolder: 1. Base
+		lineageTag: 09988a4c-9784-529c-89fa-9feed00b1be6
+
+	/// Último mes con datos, sin importar los filtros. Ancla de todas las ventanas de 12 meses.
+	measure 'Último mes' = CALCULATE ( MAX ( Importaciones[Fecha] ), REMOVEFILTERS () )
+		formatString: mmm yyyy
+		displayFolder: 1. Base
+		lineageTag: e902d687-1862-5448-b8f2-74082e42e5ef
+
+	/// Valor FOB del último año móvil con datos.
+	measure 'FOB 12 meses' =
+			VAR Ultimo = [Último mes]
+			RETURN
+			    CALCULATE ( [FOB USD], DATESINPERIOD ( Calendario[Fecha], Ultimo, -12, MONTH ) )
+		formatString: #,0
+		displayFolder: 2. Últimos 12 meses
+		lineageTag: a73bc65b-b338-599e-8c5f-f9029a8355f6
+
+	/// Valor FOB de los 12 meses previos al último año móvil.
+	measure 'FOB 12 meses anteriores' =
+			VAR Ultimo = EDATE ( [Último mes], -12 )
+			RETURN
+			    CALCULATE ( [FOB USD], DATESINPERIOD ( Calendario[Fecha], Ultimo, -12, MONTH ) )
+		formatString: #,0
+		displayFolder: 2. Últimos 12 meses
+		lineageTag: 8556dc61-b02d-531a-8a6e-259e37cdf358
+
+	/// Valor FOB del último año móvil, en miles de millones de dólares.
+	measure 'FOB 12 meses (mil M)' = DIVIDE ( [FOB 12 meses], 1000000000 )
+		formatString: #,0.0
+		displayFolder: 2. Últimos 12 meses
+		lineageTag: c6084f51-9adf-5671-ac53-0c7f3cf99d88
+
+	/// Último año móvil contra los 12 meses anteriores.
+	measure 'Variación' = DIVIDE ( [FOB 12 meses] - [FOB 12 meses anteriores], [FOB 12 meses anteriores] )
+		formatString: 0.0%
+		displayFolder: 2. Últimos 12 meses
+		lineageTag: b4866a0d-4b5e-5aa8-bb4e-13235f219f6f
+
+	/// Ítems de despacho del último año móvil.
+	measure 'Ítems 12 meses' =
+			VAR Ultimo = [Último mes]
+			RETURN
+			    CALCULATE ( [Ítems], DATESINPERIOD ( Calendario[Fecha], Ultimo, -12, MONTH ) )
+		formatString: #,0
+		displayFolder: 2. Últimos 12 meses
+		lineageTag: 7750fda3-bf13-5c5b-83e5-168d25087df3
+
+	/// Valor FOB medio por ítem de despacho, en el último año móvil.
+	measure 'FOB por ítem' = DIVIDE ( [FOB 12 meses], [Ítems 12 meses] )
+		formatString: #,0
+		displayFolder: 2. Últimos 12 meses
+		lineageTag: a60bd67d-db5c-5e15-8522-c32158065aa9
+
+	/// Participación en el FOB del último año móvil entre todos los orígenes. Respeta lo elegido en otros gráficos: con un rubro elegido, es el peso dentro de ese rubro.
+	measure 'Peso del origen' = DIVIDE ( [FOB 12 meses], CALCULATE ( [FOB 12 meses], REMOVEFILTERS ( Origen ) ) )
+		formatString: 0.0%
+		displayFolder: 3. Participaciones
+		lineageTag: 9d6d7f8b-0781-5d2f-a21e-70a0a21e561e
+
+	/// Participación en el FOB del último año móvil entre todos los productos. Con un origen elegido, es el peso dentro de ese origen.
+	measure 'Peso del producto' = DIVIDE ( [FOB 12 meses], CALCULATE ( [FOB 12 meses], REMOVEFILTERS ( Producto ) ) )
+		formatString: 0.0%
+		displayFolder: 3. Participaciones
+		lineageTag: 594d096b-680f-59cd-8f31-b71513639958
+
+	/// Participación en el FOB del último año móvil entre todas las vías de transporte.
+	measure 'Peso de la vía' = DIVIDE ( [FOB 12 meses], CALCULATE ( [FOB 12 meses], REMOVEFILTERS ( 'Vía' ) ) )
+		formatString: 0.0%
+		displayFolder: 3. Participaciones
+		lineageTag: 82213487-6b34-5b5a-bf6d-46e5a501ed84
+
+	/// Participación del origen en el primer año completo de la base (2019).
+	measure 'Peso del origen en el año base' =
+			VAR Base = YEAR ( CALCULATE ( MIN ( Importaciones[Fecha] ), REMOVEFILTERS () ) )
+			VAR Propio = CALCULATE ( [FOB USD], Calendario[Año] = Base )
+			VAR Total = CALCULATE ( [FOB USD], Calendario[Año] = Base, REMOVEFILTERS ( Origen ) )
+			RETURN
+			    DIVIDE ( Propio, Total )
+		formatString: 0.0%
+		displayFolder: 3. Participaciones
+		lineageTag: 526fd3e8-20ba-5671-a52c-bde40fc551e4
+
+	/// Puntos porcentuales de participación ganados o perdidos entre el año base y el último año móvil.
+	measure 'Cambio de peso' = ( [Peso del origen] - [Peso del origen en el año base] ) * 100
+		formatString: +0.0;-0.0
+		displayFolder: 3. Participaciones
+		lineageTag: 17695bc1-0ecd-57bf-a4cc-c52e4379f0d7
+
+	/// Participación del origen en el FOB del año (o del período) que se mira.
+	measure 'Peso en el año' = DIVIDE ( [FOB USD], CALCULATE ( [FOB USD], REMOVEFILTERS ( Origen ) ) )
+		formatString: 0%
+		displayFolder: 3. Participaciones
+		lineageTag: 1a3d42bf-eb71-59ae-b4b3-36872a2c6466
+
+	/// FOB de los 12 orígenes con más valor; vacío para el resto.
+	measure 'FOB 12 meses, orígenes principales' =
+			VAR Puesto = RANKX ( ALL ( Origen[País de origen] ), [FOB 12 meses],, DESC )
+			RETURN
+			    IF ( Puesto <= 12, [FOB 12 meses (mil M)] )
+		formatString: #,0.0
+		displayFolder: 4. Para los gráficos
+		lineageTag: ed255d33-c3f2-5915-9f4d-9fe279710c22
+
+	/// FOB de los 7 rubros con más valor en lo elegido; vacío para el resto.
+	measure 'FOB 12 meses, rubros principales' =
+			VAR Puesto = RANKX ( ALL ( Producto[Rubro], Producto[Orden del rubro] ), [FOB 12 meses],, DESC )
+			RETURN
+			    IF ( Puesto <= 7, [FOB 12 meses (mil M)] )
+		formatString: #,0.0
+		displayFolder: 4. Para los gráficos
+		lineageTag: 2dd9db87-5d7f-587d-a6f1-235b87982719
+
+	/// Cambio de peso de los 14 orígenes que más ganaron o perdieron; vacío para el resto.
+	measure 'Cambio de peso, los que más cambiaron' =
+			VAR Cambio = [Cambio de peso]
+			VAR Puesto = RANKX ( ALL ( Origen[País de origen] ), ABS ( [Cambio de peso] ),, DESC )
+			RETURN
+			    IF ( Puesto <= 14, Cambio )
+		formatString: +0.0;-0.0
+		displayFolder: 4. Para los gráficos
+		lineageTag: 53af47bf-29a9-5ec5-9b35-35d4799ff1b4
+
+	/// Participación anual de Brasil, China, la Unión Europea y Estados Unidos; vacío para los otros grupos.
+	measure 'Peso en el año, socios principales' = IF ( SELECTEDVALUE ( Origen[Grupo de origen] ) IN { "Brasil", "China", "Unión Europea", "Estados Unidos" }, [Peso en el año] )
+		formatString: 0%
+		displayFolder: 4. Para los gráficos
+		lineageTag: 81fae196-98bb-54d3-8715-9356fd9e918d
+
+	/// Peso de cada grupo de origen dentro del rubro, para los 10 rubros con más valor.
+	measure 'Peso del origen, rubros principales' = IF ( SELECTEDVALUE ( Producto[Orden del rubro] ) <= 10, [Peso del origen] )
+		formatString: 0%
+		displayFolder: 4. Para los gráficos
+		lineageTag: f1c350b5-1058-521c-8f97-bf6d2d4aa7cc
+
+	/// Peso de cada vía dentro de lo que llega de la región. Deja afuera los orígenes sin región.
+	measure 'Peso de la vía, por región' = IF ( SELECTEDVALUE ( Origen[Región] ) <> "Otros", [Peso de la vía] )
+		formatString: 0%
+		displayFolder: 4. Para los gráficos
+		lineageTag: 8185884e-d526-562c-afc3-0bf2c4e8be25
+
+	/// Variación de los capítulos con más de USD 1.000 millones en el último año móvil; vacío para el resto.
+	measure 'Variación, capítulos grandes' = IF ( [FOB 12 meses] >= 1000000000, [Variación] )
+		formatString: 0.0%
+		displayFolder: 4. Para los gráficos
+		lineageTag: eb729819-5c94-5d00-8089-82441d5faa7c
+
+	/// FOB medio por ítem de cada vía. Los ductos quedan afuera: unos pocos ítems de gas valen cientos de veces más.
+	measure 'FOB por ítem, sin ductos' = IF ( SELECTEDVALUE ( 'Vía'[Vía (grupo)] ) <> "Ductos", [FOB por ítem] )
+		formatString: #,0
+		displayFolder: 4. Para los gráficos
+		lineageTag: e3e8ba6f-4766-5c0b-89bc-9505a635830d
+
+	/// Entre los capítulos de más de USD 1.000 millones, los 7 con mayor variación, para arriba o para abajo; vacío para el resto.
+	measure 'Variación, las que más cambiaron' =
+			VAR Grandes = FILTER ( ALL ( Producto[Capítulo] ), [FOB 12 meses] >= 1000000000 )
+			VAR V = [Variación, capítulos grandes]
+			VAR Puesto = RANKX ( Grandes, ABS ( [Variación] ),, DESC )
+			RETURN
+			    IF ( NOT ISBLANK ( V ) && Puesto <= 7, V )
+		formatString: 0.0%
+		displayFolder: 4. Para los gráficos
+		lineageTag: 6ab5ff18-98aa-5d7a-b8d0-1fe11b45d911
+
+	/// FOB de los orígenes que son países. Tierra del Fuego y las zonas francas quedan vacíos: no van al mapa.
+	measure 'FOB 12 meses, en el mapa (mil M)' = IF ( NOT ISBLANK ( SELECTEDVALUE ( Origen[País (mapa)] ) ), [FOB 12 meses (mil M)] )
+		formatString: #,0.0
+		displayFolder: 4. Para los gráficos
+		lineageTag: 018dfef0-4600-53c1-99ef-eef490e01acd
+
+	/// Peso de los orígenes que son países.
+	measure 'Peso del origen, en el mapa' = IF ( NOT ISBLANK ( SELECTEDVALUE ( Origen[País (mapa)] ) ), [Peso del origen] )
+		formatString: 0.0%
+		displayFolder: 4. Para los gráficos
+		lineageTag: 9b39f1d8-89ae-5812-9c30-99a89103d820
+
+	/// Fin del eje del ranking de orígenes.
+	measure 'Tope de orígenes' = 1.8 * MAXX ( ALL ( Origen[País de origen] ), [FOB 12 meses (mil M)] )
+		displayFolder: 4. Para los gráficos\Ejes
+		lineageTag: 58b08e14-0572-5aa6-af62-a3029093ed58
+
+	/// Fin del eje del ranking de rubros.
+	measure 'Tope de rubros' = 1.8 * MAXX ( ALL ( Producto[Rubro], Producto[Orden del rubro] ), [FOB 12 meses (mil M)] )
+		displayFolder: 4. Para los gráficos\Ejes
+		lineageTag: 41588bdd-c106-5caa-ad6b-4cf3c93498f2
+
+	/// Fin del eje del ranking de vías.
+	measure 'Tope de vías' = 1.5 * MAXX ( ALL ( 'Vía'[Vía (grupo)], 'Vía'[Orden de la vía] ), [FOB 12 meses (mil M)] )
+		displayFolder: 4. Para los gráficos\Ejes
+		lineageTag: b1f9a319-03c4-53ad-974d-1ea9148de698
+
+	/// Fin del eje de los que ganaron peso.
+	measure 'Tope del cambio' = 1.3 * MAXX ( ALL ( Origen[País de origen] ), [Cambio de peso] )
+		displayFolder: 4. Para los gráficos\Ejes
+		lineageTag: 1e78da8d-37f9-5ace-a977-7bf4e3619f6d
+
+	/// Inicio del eje de los que perdieron peso.
+	measure 'Piso del cambio' = 1.7 * MINX ( ALL ( Origen[País de origen] ), [Cambio de peso] )
+		displayFolder: 4. Para los gráficos\Ejes
+		lineageTag: a4848b86-3802-5cff-8b84-55417ea97005
+
+	/// Fin del eje de las subas.
+	measure 'Tope de la variación' = 1.3 * MAXX ( ALL ( Producto[Capítulo] ), [Variación, capítulos grandes] )
+		displayFolder: 4. Para los gráficos\Ejes
+		lineageTag: 2b737726-059e-56a7-af0d-2c39587d9ba7
+
+	/// Inicio del eje de las bajas.
+	measure 'Piso de la variación' = 1.6 * MINX ( ALL ( Producto[Capítulo] ), [Variación, capítulos grandes] )
+		displayFolder: 4. Para los gráficos\Ejes
+		lineageTag: 60af08c1-d261-5b3d-acd6-efbc49fae9a0
+
+	/// Fin del eje del valor por ítem.
+	measure 'Tope del FOB por ítem' = 1.45 * MAXX ( ALL ( 'Vía'[Vía (grupo)], 'Vía'[Orden de la vía] ), [FOB por ítem, sin ductos] )
+		displayFolder: 4. Para los gráficos\Ejes
+		lineageTag: 6d97b21f-fabc-541e-b3d1-c1cdac6527a0
+
+	/// Valor FOB en miles de millones de dólares.
+	measure 'FOB mensual (mil M)' = DIVIDE ( [FOB USD], 1000000000 )
+		formatString: #,0.0
+		displayFolder: 5. Serie mensual
+		lineageTag: d1fc8dd6-81c7-51c4-b45a-aa0364d90930
+
+	/// Valor FOB en millones de dólares.
+	measure 'FOB mensual (M)' = DIVIDE ( [FOB USD], 1000000 )
+		formatString: #,0
+		displayFolder: 5. Serie mensual
+		lineageTag: c5f6f0e6-eda6-5567-b573-a389f78039c8
+
+	/// Promedio de los últimos 12 meses con datos, hasta el mes que se mira.
+	measure 'Media móvil de 12 meses (mil M)' =
+			VAR Fin = MAX ( Calendario[Fecha] )
+			RETURN
+			    IF (
+			        MIN ( Calendario[Fecha] ) <= [Último mes],
+			        CALCULATE (
+			            AVERAGEX ( VALUES ( Calendario[Mes y año] ), [FOB mensual (mil M)] ),
+			            DATESINPERIOD ( Calendario[Fecha], Fin, -12, MONTH )
+			        )
+			    )
+		formatString: #,0.0
+		displayFolder: 5. Serie mensual
+		lineageTag: 951a06e0-c355-59b8-acfe-27e39702d91e
+
+	/// Ítems de despacho, en miles.
+	measure 'Ítems (miles)' = DIVIDE ( [Ítems], 1000 )
+		formatString: #,0
+		displayFolder: 5. Serie mensual
+		lineageTag: 60e59a2e-0a17-5786-bce2-b26e10d7393a
+
+	/// Valor FOB del rubro combustibles, que sí está en el informe.
+	measure 'Combustibles (mil M)' = DIVIDE ( CALCULATE ( [FOB USD], Producto[Rubro] = "Combustibles" ), 1000000000 )
+		formatString: #,0.0
+		displayFolder: 6. Método
+		lineageTag: 1bf87d52-07b3-5694-9ce0-e9036060121b
+
+	/// Valor FOB declarado en la posición 2716, que quedó afuera del informe.
+	measure 'Energía eléctrica declarada (mil M)' = DIVIDE ( SUM ( Importaciones[FOB energía eléctrica] ), 1000000000 )
+		formatString: #,0.0
+		displayFolder: 6. Método
+		lineageTag: 49a525ac-fa38-5e69-9127-d557282871ec
+
+	/// Texto de la tarjeta: lo importado en el último año móvil.
+	measure 'KPI importado' = "US$ " & FORMAT ( [FOB 12 meses (mil M)], "#,0.0", "es-AR" ) & " mil M"
+		displayFolder: 7. Tarjetas
+		lineageTag: bb8486a1-9205-56fe-b6d5-4f03f9b72340
+
+	/// Texto de la tarjeta: variación contra los 12 meses anteriores, con flecha.
+	measure 'KPI variación' =
+			VAR V = [Variación]
+			RETURN
+			    IF ( V >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( V ), "0.0%", "es-AR" )
+		displayFolder: 7. Tarjetas
+		lineageTag: a2835990-b439-5928-9db1-1aff003b876d
+
+	/// Texto de la tarjeta: el origen con más FOB y su peso. No cambia al elegir un origen.
+	measure 'KPI origen' =
+			VAR Tabla = ADDCOLUMNS ( ALL ( Origen[País de origen] ), "@fob", [FOB 12 meses] )
+			VAR Primero = TOPN ( 1, Tabla, [@fob], DESC )
+			VAR Total = CALCULATE ( [FOB 12 meses], REMOVEFILTERS ( Origen ) )
+			RETURN
+			    MAXX ( Primero, Origen[País de origen] ) & "  " & FORMAT ( DIVIDE ( MAXX ( Primero, [@fob] ), Total ), "0.0%", "es-AR" )
+		displayFolder: 7. Tarjetas
+		lineageTag: 5ca09905-3184-57bb-a49d-ee0a92d4c89a
+
+	/// Texto de la tarjeta: el rubro con más FOB y su peso. Con un origen elegido, es el principal de ese origen.
+	measure 'KPI rubro' =
+			VAR Tabla = ADDCOLUMNS ( ALL ( Producto[Rubro], Producto[Orden del rubro] ), "@fob", [FOB 12 meses] )
+			VAR Primero = TOPN ( 1, Tabla, [@fob], DESC )
+			VAR Total = CALCULATE ( [FOB 12 meses], REMOVEFILTERS ( Producto ) )
+			RETURN
+			    MAXX ( Primero, Producto[Rubro] ) & "  " & FORMAT ( DIVIDE ( MAXX ( Primero, [@fob] ), Total ), "0.0%", "es-AR" )
+		displayFolder: 7. Tarjetas
+		lineageTag: c10bdce1-97f8-58d1-b2d4-afdc045db15a
+
+	/// Nombre del origen elegido con un clic.
+	measure 'Origen elegido' = SELECTEDVALUE ( Origen[País de origen], "Todos los orígenes" )
+		displayFolder: 7. Tarjetas
+		lineageTag: 28b877d5-a651-5883-ac2a-cf52913e33b7
+
+	/// Nombre del rubro elegido con un clic.
+	measure 'Rubro elegido' = SELECTEDVALUE ( Producto[Rubro], "Todos los rubros" )
+		displayFolder: 7. Tarjetas
+		lineageTag: ceea993a-b716-553d-9bf3-d546b32e1f94
+
+	/// Valor en miles de millones y peso del origen.
+	measure 'Etiqueta de origen' = FORMAT ( [FOB 12 meses (mil M)], "#,0.0", "es-AR" ) & "  ·  " & FORMAT ( [Peso del origen], "0.0%", "es-AR" )
+		displayFolder: 8. Etiquetas
+		lineageTag: d9727352-2c2e-54f2-a6ac-e727cd0b142e
+
+	/// Valor en miles de millones y peso del rubro.
+	measure 'Etiqueta de rubro' = FORMAT ( [FOB 12 meses (mil M)], "#,0.0", "es-AR" ) & "  ·  " & FORMAT ( [Peso del producto], "0.0%", "es-AR" )
+		displayFolder: 8. Etiquetas
+		lineageTag: da78d49a-720f-536f-bdc2-f9c74519473e
+
+	/// Valor en miles de millones y peso de la vía.
+	measure 'Etiqueta de vía' = FORMAT ( [FOB 12 meses (mil M)], "#,0.0", "es-AR" ) & "  ·  " & FORMAT ( [Peso de la vía], "0.0%", "es-AR" )
+		displayFolder: 8. Etiquetas
+		lineageTag: e6bd139d-399a-5edd-8e82-c87b281eb511
+
+	/// Cambio de peso con signo.
+	measure 'Etiqueta de cambio' = FORMAT ( [Cambio de peso], "+0.0;-0.0", "es-AR" )
+		displayFolder: 8. Etiquetas
+		lineageTag: 1c0eb64b-0de6-50cb-ab09-85e5e04ca56f
+
+	/// Variación con flecha.
+	measure 'Etiqueta de variación' =
+			VAR V = [Variación]
+			RETURN
+			    IF ( V >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( V ), "0.0%", "es-AR" )
+		displayFolder: 8. Etiquetas
+		lineageTag: ea49d57e-43a1-50f6-8983-b0ba4eddca63
+
+	/// FOB medio por ítem, en dólares.
+	measure 'Etiqueta de FOB por ítem' = "US$ " & FORMAT ( [FOB por ítem], "#,0", "es-AR" )
+		displayFolder: 8. Etiquetas
+		lineageTag: 31319385-1751-51bd-bd3d-cade2b7d2f80
+
+	/// Peso del grupo, solo en el último año: rotula el final de cada línea.
+	measure 'Etiqueta del último año' =
+			VAR Peso = [Peso en el año, socios principales]
+			RETURN
+			    IF ( NOT ISBLANK ( Peso ) && SELECTEDVALUE ( Calendario[Año] ) = YEAR ( [Último mes] ), FORMAT ( Peso, "0%", "es-AR" ) )
+		displayFolder: 8. Etiquetas
+		lineageTag: e23c9d41-173a-5e67-9637-248281c25423
+
+	/// Color de la marca del grupo de origen.
+	measure 'Color del grupo' = SWITCH ( SELECTEDVALUE ( Origen[Grupo de origen] ), "Brasil", "#0DA4CF", "China", "#795EC9", "Unión Europea", "#A69722", "Estados Unidos", "#4170CB", "Áreas especiales", "#3BAB8D", "#5E6B7D" )
+		displayFolder: 9. Colores
+		lineageTag: 3a457b8e-c9b8-57e2-9954-87b2b20efcd7
+
+	/// Color de la marca de la vía de transporte.
+	measure 'Color de la vía' = SWITCH ( SELECTEDVALUE ( 'Vía'[Vía (grupo)] ), "Marítima", "#0DA4CF", "Camión", "#795EC9", "Aérea", "#A69722", "Ductos", "#4170CB", "#5E6B7D" )
+		displayFolder: 9. Colores
+		lineageTag: 1dc7a5f9-da77-5c32-a202-25c542116003
+
+	/// Cian si ganó peso, magenta si perdió.
+	measure 'Color del cambio' = IF ( [Cambio de peso] >= 0, "#0DA4CF", "#B33879" )
+		displayFolder: 9. Colores
+		lineageTag: 9e3e1869-4f11-5d79-a160-95968ef9585b
+
+	/// Cian si subió, magenta si bajó.
+	measure 'Color de la variación' = IF ( [Variación] >= 0, "#0DA4CF", "#B33879" )
+		displayFolder: 9. Colores
+		lineageTag: 505b6d2f-6450-5358-8337-def131dfd70c
+
+	partition Medidas = m
+		mode: import
+		queryGroup: Auxiliares
+		source =
+				let
+				    // Tabla sin filas ni columnas: solo agrupa las medidas del modelo
+				    Origen = #table(type table [Columna = text], {}),
+				    SinColumnas = Table.RemoveColumns(Origen, {"Columna"})
+				in
+				    SinColumnas
+
+	annotation PBI_ResultType = Table

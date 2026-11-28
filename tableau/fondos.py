@@ -126,8 +126,10 @@ def leyenda(dib, p):
 def titulos(dib, p):
     x, y, w, h = p["rect"]
     if p["tipo"] == "kpi":
-        escribir(dib, x + 16, y + 13, p["rotulo"].upper(), plex(600, 9.5), d.SECUNDARIO, espaciado=0.9)
-        escribir(dib, x + 16, y + h - 21, p["nota"], plex(400, 10.5), d.TENUE)
+        # A la izquierda, salvo que el panel pida centrado (la tarjeta de Power BI centra su valor)
+        for texto, f, tono, dy, esp in ((p["rotulo"].upper(), plex(600, 9.5), d.SECUNDARIO, 13, 0.9), (p["nota"], plex(400, 10.5), d.TENUE, h - 21, 0)):
+            cx = x + (w - ancho(texto, f, esp)) / 2 if p.get("centrado") else x + 16
+            escribir(dib, cx, y + dy, texto, f, tono, espaciado=esp)
         return
     escribir(dib, x + 16, y + 11, p["titulo"], news(17), d.TINTA)
     if p["contexto"]:

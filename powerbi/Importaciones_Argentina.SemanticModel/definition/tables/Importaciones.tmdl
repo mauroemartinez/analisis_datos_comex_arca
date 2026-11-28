@@ -1,0 +1,92 @@
+/// Tabla de hechos: una fila por mes, capítulo, país de origen y vía de transporte, con el valor FOB y la cantidad de ítems. Fuente: despachos de importación de ARCA (datos abiertos).
+table Importaciones
+	lineageTag: 16ec9ceb-a7c0-5afe-a623-3feec4902efc
+
+	/// Primer día del mes. Se relaciona con Calendario.
+	column Fecha
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 6c59213c-18a9-5a77-a213-5a3349b1b45e
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Se relaciona con Origen.
+	column 'País de origen'
+		dataType: string
+		isHidden
+		lineageTag: effe0a59-885c-5a9d-92de-1e323de0db01
+		summarizeBy: none
+		sourceColumn: País de origen
+
+		annotation SummarizationSetBy = User
+
+	/// Capítulo de la nomenclatura (dos dígitos de la posición NCM). Se relaciona con Producto.
+	column 'Capítulo'
+		dataType: string
+		isHidden
+		lineageTag: a5fde5c6-f5ab-51ec-98af-42a9ae885755
+		summarizeBy: none
+		sourceColumn: Capítulo
+
+		annotation SummarizationSetBy = User
+
+	/// Se relaciona con Vía.
+	column 'Vía de transporte'
+		dataType: string
+		isHidden
+		lineageTag: 28adf2e8-2d9b-5c37-b751-7cfc11969962
+		summarizeBy: none
+		sourceColumn: Vía de transporte
+
+		annotation SummarizationSetBy = User
+
+	/// Valor FOB en dólares. No incluye la energía eléctrica (posición 2716), que va en su propia columna.
+	column 'FOB USD'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: e50f49ec-3e6f-5b93-9cff-8a4e60e06a67
+		summarizeBy: sum
+		sourceColumn: FOB USD
+
+		annotation SummarizationSetBy = User
+
+	/// Cantidad de ítems de despacho.
+	column 'Ítems'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 27215dd0-16dc-50bc-8e59-ed479f59a51d
+		summarizeBy: sum
+		sourceColumn: Ítems
+
+		annotation SummarizationSetBy = User
+
+	/// Valor FOB declarado en la posición 2716. Queda aparte porque sus despachos no reflejan lo comerciado.
+	column 'FOB energía eléctrica'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: be256374-c708-5c70-9b8a-d0064e5737c8
+		summarizeBy: sum
+		sourceColumn: FOB energía eléctrica
+
+		annotation SummarizationSetBy = User
+
+	partition Importaciones = m
+		mode: import
+		queryGroup: Hechos
+		source =
+				let
+				    // Del resumen, solo las claves y los valores: los nombres y las agrupaciones viven en las dimensiones
+				    Columnas = Table.SelectColumns(Resumen, {"Fecha", "País de origen", "Capítulo", "Vía de transporte", "FOB USD", "Ítems", "FOB energía eléctrica"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"Fecha", type date}, {"País de origen", type text}, {"Capítulo", type text}, {"Vía de transporte", type text}, {"FOB USD", type number}, {"Ítems", Int64.Type}, {"FOB energía eléctrica", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

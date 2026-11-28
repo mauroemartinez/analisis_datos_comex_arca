@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "showHiddenFields": true,
+  "autodetectRelationships": false,
+  "parallelQueryLoading": true,
+  "typeDetectionEnabled": false,
+  "relationshipImportEnabled": false,
+  "shouldNotifyUserOfNameConflictResolution": true
+}

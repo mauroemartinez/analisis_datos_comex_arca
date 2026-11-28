@@ -1,0 +1,88 @@
+/// Países de origen, con su región y su grupo (los tres socios principales, la Unión Europea como bloque y el resto).
+table Origen
+	lineageTag: a8afae30-5a14-5cbf-bfac-cd88b4187fac
+
+	/// País de origen. Tierra del Fuego y las zonas francas figuran acá porque así vienen en la base.
+	column 'País de origen'
+		dataType: string
+		isKey
+		lineageTag: e8e25f7e-1869-5ba5-866e-c493cca86461
+		summarizeBy: none
+		sourceColumn: País de origen
+
+		annotation SummarizationSetBy = User
+
+	/// Nombre en inglés, para que el mapa lo ubique. Vacío en lo que no es un país.
+	column 'País (mapa)'
+		dataType: string
+		isHidden
+		lineageTag: 6e8a5c48-469d-519f-8de8-b4897645a807
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: País (mapa)
+
+		annotation SummarizationSetBy = User
+
+	/// Región del mundo.
+	column 'Región'
+		dataType: string
+		lineageTag: 50afc449-4fd8-579a-8569-51c5980e3ad0
+		summarizeBy: none
+		sourceColumn: Región
+		sortByColumn: 'Orden de la región'
+
+		annotation SummarizationSetBy = User
+
+	/// Brasil, China, Estados Unidos, la Unión Europea como bloque, las áreas aduaneras especiales y el resto.
+	column 'Grupo de origen'
+		dataType: string
+		lineageTag: b0934020-309c-5112-b640-5ff86638520a
+		summarizeBy: none
+		sourceColumn: Grupo de origen
+		sortByColumn: 'Orden del grupo'
+
+		annotation SummarizationSetBy = User
+
+	/// Orden fijo de los grupos: el mismo de los colores de la marca.
+	column 'Orden del grupo'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 09062df5-24d1-582b-8ec5-5cbe062d6eda
+		summarizeBy: none
+		sourceColumn: Orden del grupo
+
+		annotation SummarizationSetBy = User
+
+	/// Regiones ordenadas por lo importado en los últimos 12 meses.
+	column 'Orden de la región'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cfb032ee-839e-5666-b1be-662916b77147
+		summarizeBy: none
+		sourceColumn: Orden de la región
+
+		annotation SummarizationSetBy = User
+
+	partition Origen = m
+		mode: import
+		queryGroup: Dimensiones
+		source =
+				let
+				    Unicos = Table.Distinct(Table.SelectColumns(Resumen, {"País de origen", "País (mapa)", "Región", "Grupo de origen"}), {"País de origen"}),
+				    // Orden fijo de los grupos, el mismo que usa la marca para sus colores
+				    Grupos = {"Brasil", "China", "Unión Europea", "Estados Unidos", "Resto del mundo", "Áreas especiales"},
+				    ConGrupo = Table.AddColumn(Unicos, "Orden del grupo", each List.PositionOf(Grupos, [Grupo de origen]) + 1, Int64.Type),
+				    // Las regiones se ordenan por lo importado en los últimos 12 meses
+				    Ultimo = List.Max(Resumen[Fecha]),
+				    Recientes = Table.SelectRows(Resumen, each [Fecha] > Date.AddMonths(Ultimo, -12)),
+				    PorRegion = Table.Group(Recientes, {"Región"}, {{"FOB", each List.Sum([FOB USD]), type number}}),
+				    Ranking = Table.AddIndexColumn(Table.Sort(PorRegion, {{"FOB", Order.Descending}}), "Orden de la región", 1, 1, Int64.Type),
+				    Unidas = Table.ExpandTableColumn(Table.NestedJoin(ConGrupo, {"Región"}, Ranking, {"Región"}, "R", JoinKind.LeftOuter), "R", {"Orden de la región"}),
+				    Completas = Table.ReplaceValue(Unidas, null, 99, Replacer.ReplaceValue, {"Orden de la región"}),
+				    Tipos = Table.TransformColumnTypes(Completas, {{"País de origen", type text}, {"País (mapa)", type text}, {"Región", type text}, {"Grupo de origen", type text}, {"Orden del grupo", Int64.Type}, {"Orden de la región", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

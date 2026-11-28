@@ -1,0 +1,15 @@
+relationship 6eb58491-ab3d-50be-9ae0-dab6c384d542
+	fromColumn: Importaciones.Fecha
+	toColumn: Calendario.Fecha
+
+relationship f2692ba1-6ecb-5c19-a6cc-abb944e80a8f
+	fromColumn: Importaciones.'País de origen'
+	toColumn: Origen.'País de origen'
+
+relationship a726af74-488b-5ec5-9123-1c6735190652
+	fromColumn: Importaciones.Capítulo
+	toColumn: Producto.Capítulo
+
+relationship 6b409491-297b-5af3-ae36-68aab99f1638
+	fromColumn: Importaciones.'Vía de transporte'
+	toColumn: 'Vía'.'Vía de transporte'

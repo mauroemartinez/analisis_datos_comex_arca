@@ -58,3 +58,8 @@ hyperd*.log
 ~*.twbr
 # Tipografías de la marca para tableau/fondos.py: se bajan de Google Fonts (licencia OFL), no se versionan
 tableau/marca/fuentes/
+
+# Power BI: la caché de datos y los ajustes locales del proyecto no se versionan; un .pbix lleva los datos adentro
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix

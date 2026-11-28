@@ -1,0 +1,42 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-AR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'Parámetros'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Fuente
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup Hechos
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup Dimensiones
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup Auxiliares
+
+	annotation PBI_QueryGroupOrder = 4
+
+annotation PBI_QueryOrder = ["CarpetaDatos", "Resumen", "Importaciones", "Calendario", "Origen", "Producto", "Vía", "Medidas"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Importaciones
+ref table Calendario
+ref table Origen
+ref table Producto
+ref table 'Vía'
+ref table Medidas
+
+ref cultureInfo es-ES

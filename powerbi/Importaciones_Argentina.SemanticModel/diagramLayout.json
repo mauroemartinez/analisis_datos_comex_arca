@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 858.12384814406653,
+            "y": 226.49256494970825
+          },
+          "nodeIndex": "Medidas",
+          "nodeLineageTag": "26ca09bd-24d7-5708-bdba-f70b4f4e1368",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 335.59574178653838
+          },
+          "nodeIndex": "Calendario",
+          "nodeLineageTag": "4d230c92-2cc0-574d-b84b-e83074410177",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 337.07038680520839,
+            "y": 226.583079033408
+          },
+          "nodeIndex": "Importaciones",
+          "nodeLineageTag": "16ec9ceb-a7c0-5afe-a623-3feec4902efc",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.99678060244293,
+            "y": -50
+          },
+          "nodeIndex": "Origen",
+          "nodeLineageTag": "a8afae30-5a14-5cbf-bfac-cd88b4187fac",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 337.13020487962865,
+            "y": 526.98512989941651
+          },
+          "nodeIndex": "Producto",
+          "nodeLineageTag": "2bf774ab-ea79-5f14-8e62-a19adf49b931",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 624.12384814406664,
+            "y": 180.01609329104696
+          },
+          "nodeIndex": "Vía",
+          "nodeLineageTag": "c58aaa45-c87f-52ea-ad76-544e3f0d773e",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

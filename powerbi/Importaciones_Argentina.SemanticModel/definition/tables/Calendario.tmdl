@@ -1,0 +1,80 @@
+/// Calendario continuo, del primer año con datos al último, marcado como tabla de fechas.
+table Calendario
+	lineageTag: 4d230c92-2cc0-574d-b84b-e83074410177
+	dataCategory: Time
+
+	/// Día.
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 29d1f84c-b378-5b97-93ff-fed8bdab28c6
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Año.
+	column 'Año'
+		dataType: int64
+		formatString: 0
+		lineageTag: a94a24c6-aa1a-5dbc-9ba2-b8ed8e7bda21
+		summarizeBy: none
+		sourceColumn: Año
+
+		annotation SummarizationSetBy = User
+
+	/// Número de mes, para ordenar.
+	column 'N.º de mes'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a7605001-1494-53bf-8c2f-ea4c9efd95d7
+		summarizeBy: none
+		sourceColumn: N.º de mes
+
+		annotation SummarizationSetBy = User
+
+	/// Mes abreviado.
+	column Mes
+		dataType: string
+		lineageTag: b5b5e759-824d-5cdd-8304-c0421683fad0
+		summarizeBy: none
+		sourceColumn: Mes
+		sortByColumn: 'N.º de mes'
+
+		annotation SummarizationSetBy = User
+
+	/// Primer día del mes: el eje continuo de los gráficos mensuales.
+	column 'Mes y año'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 389eee3c-961d-5353-a6c9-8ce1e04f3102
+		summarizeBy: none
+		sourceColumn: Mes y año
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Calendario = m
+		mode: import
+		queryGroup: Dimensiones
+		source =
+				let
+				    // Años completos entre el primer mes y el último del resumen
+				    Desde = #date(Date.Year(List.Min(Resumen[Fecha])), 1, 1),
+				    Hasta = #date(Date.Year(List.Max(Resumen[Fecha])), 12, 31),
+				    Dias = List.Dates(Desde, Duration.Days(Hasta - Desde) + 1, #duration(1, 0, 0, 0)),
+				    Tabla = Table.FromList(Dias, Splitter.SplitByNothing(), {"Fecha"}),
+				    Anio = Table.AddColumn(Tabla, "Año", each Date.Year([Fecha]), Int64.Type),
+				    NumeroDeMes = Table.AddColumn(Anio, "N.º de mes", each Date.Month([Fecha]), Int64.Type),
+				    Mes = Table.AddColumn(NumeroDeMes, "Mes", each Text.Start(Date.MonthName([Fecha], "es-AR"), 3), type text),
+				    MesYAnio = Table.AddColumn(Mes, "Mes y año", each Date.StartOfMonth([Fecha]), type date),
+				    Tipos = Table.TransformColumnTypes(MesYAnio, {{"Fecha", type date}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

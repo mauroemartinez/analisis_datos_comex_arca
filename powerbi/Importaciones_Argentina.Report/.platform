@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Importaciones_Argentina"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "584b0bec-3252-5543-9b9c-889a295b3955"
+  }
+}

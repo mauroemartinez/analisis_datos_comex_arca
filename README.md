@@ -17,7 +17,7 @@ With this repository you can:
 2. **Turn it into compressed Parquet and merge it into a single history**, as small as possible (2018 to today, about 2 GB), queried in seconds with DuckDB or Polars.
 3. **Explore it on the same page as the link above, but with your data and on your computer:** open the files you downloaded and filter by importer, NCM code, country, customs office and dates, with charts and CSV export. Nothing is uploaded anywhere.
 4. **Query it with Python or SQL** and export it to Excel.
-5. **See it in Tableau:** a five-page dashboard of Argentina's imports from 2019 to 2026, generated from code: [live on Tableau Public](https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama), with [the code below](#tableau-dashboard) and [a side-by-side with Power BI](#power-bi-and-tableau-side-by-side).
+5. **See it as a dashboard, twice:** the same five pages of Argentina's imports built in Tableau ([live](https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama)) and in Power BI, both generated from code and compared [below](#the-same-dashboard-in-tableau-and-power-bi).
 
 Step by step, with screenshots: [docs/TUTORIAL.en.md](docs/TUTORIAL.en.md).
 
@@ -29,7 +29,7 @@ This repository is ready to be published: it does not include monthly databases,
 
 ## Stack
 
-Python with DuckDB, Polars, pandas and PyArrow over Parquet (zstd); Jupyter notebooks with Matplotlib; the web explorer is a single static page with DuckDB-WASM and hand-drawn SVG charts, published on GitHub Pages by a GitHub Actions workflow (`.github/workflows/pages.yml`). The Tableau dashboard uses DuckDB, the Tableau Hyper API and Pillow, and its workbook is generated as XML from Python.
+Python with DuckDB, Polars, pandas and PyArrow over Parquet (zstd); Jupyter notebooks with Matplotlib; the web explorer is a single static page with DuckDB-WASM and hand-drawn SVG charts, published on GitHub Pages by a GitHub Actions workflow (`.github/workflows/pages.yml`). The dashboards are generated from Python: the Tableau workbook as XML over a Hyper extract, and the Power BI project as TMDL and JSON.
 
 ## What it is for
 
@@ -39,29 +39,9 @@ Python with DuckDB, Polars, pandas and PyArrow over Parquet (zstd); Jupyter note
 - Filtering NCM codes from an editable local list.
 - Exploring it through tutorials (`notebooks/`) or a backend-free web explorer (`explorer/`), which you can [try online with sample data](https://mauroemartinez.github.io/analisis_datos_comex_arca/?demo=1). A [step-by-step tutorial](docs/TUTORIAL.en.md) shows how.
 
-## Tableau dashboard
+## The same dashboard in Tableau and Power BI
 
-![Panorama page of the Tableau dashboard](tableau/capturas/1-panorama.png)
-
-**Live:** [Tableau Public](https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama).
-
-`tableau/` builds a five-page Tableau dashboard of Argentina's imports from 2019 to 2026, entirely from code:
-
-1. `preparar_datos.py`: DuckDB reads the ARCA history (655 million rows, one per tariff concept), keeps one row per item (43 million) and writes a summary of about 540,000 rows by month, HS chapter, origin and transport mode, as CSV and as a Tableau Hyper extract. It runs in under two minutes.
-2. `fondos.py`: draws each page's background (GlobalAIze glass panels, titles and navigation) with Pillow.
-3. `generar_twb.py`: writes the workbook XML: 24 sheets and 5 dashboards with navigation buttons, LOD expressions, table calculations (12-month moving average), a dual-axis chart with reference lines for policy changes, filter actions and a choropleth map. The layout comes from `diseno.py`, the single source of truth for positions and texts.
-
-Pages: Panorama, Orígenes (origins: map, who gained and lost share since 2019), Productos (products: treemap, origin mix by sector, biggest changes), Logística (transport mode by year and region, seasonality, value per item) and Método (method, sources and what was left out). Clicking an origin or a product filters the rest of its page. Electricity (HS 2716) is left out: its declarations add about USD 40 billion with items repeated beyond what the interconnection can carry, and the Method page shows why.
-
-| Origins | Products | Logistics | Method |
-|---|---|---|---|
-| ![Origins](tableau/capturas/2-origenes.png) | ![Products](tableau/capturas/3-productos.png) | ![Logistics](tableau/capturas/4-logistica.png) | ![Method](tableau/capturas/5-metodo.png) |
-
-To rebuild it: `pip install -r tableau/requirements.txt`, then `python tableau/preparar_datos.py` (needs `Data/impo_historico.parquet`), `python tableau/fondos.py` (needs the IBM Plex Sans and Newsreader fonts, from Google Fonts, in `tableau/marca/fuentes/`; they are not versioned) and `python tableau/generar_twb.py`, and open `tableau/importaciones_argentina.twb` with Tableau Public Desktop.
-
-## Power BI and Tableau, side by side
-
-The same brand and the same kind of data (import records), built with each tool:
+Argentina's imports from 2019 to 2026, built twice: once in Tableau and once in Power BI. Same data (one DuckDB summary), same five pages, same panels in the same places, same GlobalAIze look. Both are generated from code, so what changes from one side to the other is the tool, not the analysis.
 
 <table>
   <tr>
@@ -69,22 +49,72 @@ The same brand and the same kind of data (import records), built with each tool:
     <th width="50%"><img src="https://img.icons8.com/color/48/tableau-software.png" width="26" alt="" align="absmiddle"> Tableau</th>
   </tr>
   <tr>
-    <td><img src="assets/power-bi-vs-tableau/power-bi.gif" alt="Power BI report"></td>
-    <td><img src="assets/power-bi-vs-tableau/tableau.gif" alt="Tableau dashboard"></td>
+    <td><img src="assets/power-bi-vs-tableau/power-bi.gif" alt="The Power BI report, page by page"></td>
+    <td><img src="assets/power-bi-vs-tableau/tableau.gif" alt="The Tableau dashboard, page by page"></td>
   </tr>
   <tr>
-    <td><a href="https://github.com/mauroemartinez/Latam_Imports_Market_Intelligence">Latin American imports market intelligence</a></td>
-    <td><a href="https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama">Argentina's imports, on Tableau Public</a></td>
+    <td>Project in <a href="powerbi/"><code>powerbi/</code></a>: open <code>Importaciones_Argentina.pbip</code> with Power BI Desktop.</td>
+    <td><a href="https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama">Live on Tableau Public</a>. Code in <a href="tableau/"><code>tableau/</code></a>.</td>
   </tr>
 </table>
 
-What changed between building one and the other:
+Each GIF follows the same path: the overview, a click on Brazil (the whole page becomes Brazil), origins, products, logistics and method. The Power BI report is not published online, because sharing one needs a paid license: it lives here as a project that anyone can open.
 
-- **The model.** Power BI revolves around the semantic model: star schema, relationships and DAX measures reused by every page. Tableau revolves around the data source and the view: a Hyper extract, and calculations that live in each sheet (LOD expressions and table calculations).
-- **Filters.** In Power BI every visual filters the others by default. In Tableau each interaction is a filter action you define, and the order of operations matters: a "top N" filter is computed before an action filter, so a "top product" card does not follow a click unless you design it to.
-- **The look.** Both reach the same glass design the same way: one background image per page with the panels, titles and brand fonts, and transparent visuals on top. Power BI styles all visuals at once with a JSON theme; Tableau gives finer control of each mark (a dark map with the base layers off, dashed reference lines) but is formatted sheet by sheet, and Tableau Public renders text slightly larger than Desktop, so text needs extra room.
-- **As code.** Power BI's PBIP format (TMDL and PBIR) is documented. Tableau's `.twb` is XML without public documentation, but its schema ships inside the installation: that is how this repository writes the whole workbook from Python.
-- **Publishing.** Power BI needs a paid license to share, and "Publish to web" is open to anyone. Tableau Public is free, but everything on it is public and the data can be downloaded.
+### From about 710 GiB of text to a 5 MB file
+
+| Step | What it is | Rows | Size |
+|---|---|---:|---:|
+| ARCA's monthly `.lst` files | Raw text, one row per tariff concept | | about 710 GiB ([estimated](#how-much-space-parquet-saves-compared-with-the-raw-lst)) |
+| `Data/impo_historico.parquet` | The same rows as sorted, zstd-compressed Parquet | 683.9 million | 2.17 GiB |
+| `tableau/importaciones_argentina.parquet` | DuckDB summary from 2019: one row per month, HS chapter, origin and transport mode | 539,822 | 5.1 MB |
+| The dashboards themselves | The Tableau workbook (XML) and the Power BI project (TMDL and JSON) | | 169 KB and 326 KB of text |
+
+DuckDB does the middle step in under two minutes on a laptop, with no database server. It reads 655 million rows (2019 onward), keeps one row per item (the FOB value repeats on every tariff concept of an item, so adding up rows would count it several times) and groups 43 million items into the summary. Parquet is why the files are this small: it is columnar, typed and compressed, so Power BI reads dates and numbers as they are, with no separators or decimal marks to guess. Tableau gets the same summary as a Hyper extract (10.7 MB), which is what Tableau Public requires. As CSV it would weigh 74 MB.
+
+Electricity (HS 2716) is left out: its declarations add about USD 40 billion with items repeated beyond what the interconnection can carry, which doubled the weight of fuels. Both dashboards have a Method page that shows it.
+
+### Same panel, two ways
+
+| Panel | Tableau | Power BI |
+|---|---|---|
+| Cards | Text sheets. "Top origin" and "top product" are nested `FIXED` expressions that return a single mark | Card visuals over DAX measures (`TOPN`). The card centers its value, so its labels are centered too |
+| Monthly evolution | Dual axis: an area for the month, a line for a `WINDOW_AVG` table calculation, and reference lines for four policy changes | One area chart with two series (the shade is turned off for the moving average, a `DATESINPERIOD` measure) and constant lines on the X axis |
+| Rankings | Bars with a top-N filter | Bars with a `RANKX` measure. The end of the axis is another measure, so the label always fits outside the bar |
+| A click filters the page | One filter action per source sheet, listing its target sheets | Native: one report setting makes a click filter the other visuals instead of highlighting them |
+| After the click | Top-N filters are computed before the action: the list shows the overall top 7, filtered, and the "top product" card cannot follow | Measures are computed again in the new context: the top 7 is re-ranked and the card shows the top product of the selection |
+| Map | Filled map with the base layers off: only the countries, over the glass panel | Bing filled map on its dark canvas, colored by conditional formatting |
+| Lines by partner | A label on the last year only, from a calculated field | The same, with a measure that is blank except in the last year, used as a custom label |
+| Treemap | Product group, then chapter, with white labels | By chapter. Power BI writes the labels inside a treemap in the theme's background color, so the gradient uses lighter tones |
+| Heat matrices | Square marks with a continuous palette | Matrix visuals with a background color scale |
+| Biggest changes | The 11 chapters above USD 1 billion | The 7 that changed the most: bars in Power BI do not go below about 20 pixels per category |
+| Share of each mode by year | Stacked bars with a share computed by a `FIXED` expression | 100% stacked columns: the visual computes the share, with no measure |
+| Electricity against fuels | Synchronized dual axis | Combo chart with the secondary axis turned off, so both series share the scale |
+
+### What changes when you work with each one
+
+- **Where the logic lives.** In Power BI it lives in the model: a star schema (facts, calendar, origin, product and transport mode) with 57 DAX measures that every visual reuses. In Tableau it is one flat extract and 31 calculated fields, closer to each sheet.
+- **Time windows.** In Power BI "the last 12 months" is a measure over a calendar table, anchored to the last month with data. In Tableau the two 12-month windows come already computed as columns of the summary, which keeps the LOD expressions simple.
+- **Order of operations.** Tableau has a fixed pipeline (context filters, `FIXED`, top-N and dimension filters, table calculations), and a design has to respect it. DAX evaluates each measure in the filter context of its cell, so a click changes everything by default and you write `REMOVEFILTERS` where you do not want it to.
+- **Layout and look.** Both reach the glass design the same way: one background image per page with the panels, titles and brand fonts, and transparent visuals on top. In Power BI a JSON theme styles every visual at once; in Tableau each sheet is formatted on its own, and Tableau Public draws text slightly larger than Desktop, so text needs room.
+- **As code.** Power BI's PBIP format (TMDL and PBIR) is documented. Tableau's `.twb` is XML with no public documentation. In both cases the list of valid properties was read from the installation itself (Tableau's XML schema, Power BI's theme schema) instead of guessed.
+- **Checking the numbers.** Power BI's local model answers DAX queries from outside, so its figures were compared with DuckDB one by one. Tableau Public Desktop has no such door: each page was captured and read.
+- **Publishing.** Tableau Public is free, but everything on it is public and the data can be downloaded. Power BI needs a paid license to share a report.
+
+### The numbers are the same
+
+`python tableau/cifras_de_referencia.py` computes the key figures again, in SQL with DuckDB. Both dashboards show them: USD 63.4 billion imported in the last 12 months (1.9% less than the 12 before), China as the first origin with 25.3% (5.9 points more than in 2019), 48.3% arriving by sea. After a click on Brazil: USD 13.5 billion (14.3% less), 40.9% of it vehicles and 56.0% by truck.
+
+### Rebuilding them
+
+```bash
+pip install -r tableau/requirements.txt
+python tableau/preparar_datos.py      # DuckDB summary as CSV, Hyper and Parquet (needs Data/impo_historico.parquet)
+python tableau/fondos.py              # page backgrounds (needs IBM Plex Sans and Newsreader, from Google Fonts, in tableau/marca/fuentes/)
+python tableau/generar_twb.py         # tableau/importaciones_argentina.twb, for Tableau Public Desktop
+python powerbi/generar_pbip.py        # powerbi/Importaciones_Argentina.pbip, for Power BI Desktop
+```
+
+`tableau/diseno.py` is the single source of truth for positions, colors and texts: both generators read it, which is why the panels land in the same place. The Power BI generator writes the folder of the summary into the model's `CarpetaDatos` parameter, so run it on your machine and press Refresh the first time you open the project.
 
 <sub>Icons by <a href="https://icons8.com">Icons8</a>. Power BI and Tableau are trademarks of their owners.</sub>
 
@@ -115,10 +145,14 @@ What changed between building one and the other:
 |-- exports/
 |   `-- local working folder, not versioned (see below)
 |-- tableau/
-|   |-- preparar_datos.py              (DuckDB summary + Hyper extract)
-|   |-- fondos.py, diseno.py           (page backgrounds and layout)
+|   |-- preparar_datos.py              (DuckDB summary: CSV, Hyper extract and Parquet)
+|   |-- diseno.py, fondos.py           (layout, texts and page backgrounds, shared by both dashboards)
 |   |-- generar_twb.py                 (writes the Tableau workbook)
+|   |-- cifras_de_referencia.py        (the key figures again, in SQL, to check both dashboards)
 |   `-- importaciones_argentina.twb    (the generated workbook)
+|-- powerbi/
+|   |-- generar_pbip.py                (writes the model, the measures and the pages)
+|   `-- Importaciones_Argentina.pbip   (the generated project, with its SemanticModel and Report folders)
 |-- filtrar_posiciones.py
 |-- posiciones_interes.ejemplo.txt
 |-- requirements.txt

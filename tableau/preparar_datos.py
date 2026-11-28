@@ -3,9 +3,10 @@
 Lee Data/impo_historico.parquet (cientos de millones de filas, una por concepto de arancel)
 con DuckDB y deja, en esta carpeta:
 
-- importaciones_argentina.csv y .hyper: una fila por mes, capítulo NCM, país de origen y vía de
-  transporte, con el FOB en dólares y la cantidad de ítems. Entra holgado en el límite de
-  Tableau Public (1 millón de filas) y no publica despachos ni importadores.
+- importaciones_argentina.csv, .hyper y .parquet: una fila por mes, capítulo NCM, país de origen
+  y vía de transporte, con el FOB en dólares y la cantidad de ítems. Entra holgado en el límite
+  de Tableau Public (1 millón de filas) y no publica despachos ni importadores. El .hyper es la
+  extracción de Tableau; el .parquet, lo que lee el informe de Power BI (carpeta powerbi/).
 - datos_del_tablero.json: las cifras del proceso (filas leídas, ítems, período, lo que se
   excluyó), que el generador del tablero escribe en la página de método.
 
@@ -38,6 +39,7 @@ RAIZ = AQUI.parent
 FUENTE = RAIZ / "Data" / "impo_historico.parquet"
 SALIDA = AQUI / "importaciones_argentina.csv"
 EXTRACCION = SALIDA.with_suffix(".hyper")  # Tableau Public solo publica libros con extracción
+RESUMEN = SALIDA.with_suffix(".parquet")   # el mismo resumen para Power BI, que lee Parquet sin conversiones
 CIFRAS = AQUI / "datos_del_tablero.json"
 DESDE = "201901"
 NCM_EXCLUIDO = "2716"  # energía eléctrica
@@ -148,6 +150,8 @@ def main() -> int:
     salida = salida[[n for n, _ in COLUMNAS]].sort_values(DIMENSIONES)
     salida.to_csv(SALIDA, index=False, encoding="utf-8")
     extraccion(SALIDA, EXTRACCION)
+    con.sql(f"COPY (SELECT * FROM salida) TO '{RESUMEN.as_posix()}' (FORMAT PARQUET, COMPRESSION ZSTD)")
+    print(f"Resumen para Power BI: {RESUMEN.name} ({RESUMEN.stat().st_size / 1e6:.1f} MB)")
 
     anio = pd.to_datetime(salida["Fecha"]).dt.year
     meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre",

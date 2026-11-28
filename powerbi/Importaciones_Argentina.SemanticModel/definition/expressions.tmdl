@@ -1,0 +1,20 @@
+/// Carpeta donde está el resumen (importaciones_argentina.parquet), con la barra final. Cambiala si clonás el repo en otra ruta.
+expression CarpetaDatos = "C:\ruta\al\repositorio\tableau\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: acdfa18a-725d-5224-9c53-ed0411313d06
+	queryGroup: Parámetros
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navegación
+
+/// El resumen que arma tableau/preparar_datos.py con DuckDB: una fila por mes, capítulo, país de origen y vía. Es el único acceso a disco del modelo; no se carga.
+expression Resumen =
+		let
+		    // Parquet guarda los tipos: fechas, textos y números llegan listos, sin adivinar separadores ni decimales
+		    Origen = Parquet.Document(File.Contents(CarpetaDatos & "importaciones_argentina.parquet"))
+		in
+		    Origen
+	lineageTag: 7be1026c-b148-50e4-95b8-d8f729aa0d6a
+	queryGroup: Fuente
+
+	annotation PBI_ResultType = Table
