@@ -84,6 +84,12 @@ CALCULOS = {
                            "IF SUM([c_electrica]) > SUM([c_combustibles]) THEN SUM([c_electrica]) END", "real", "measure",
                            "quantitative", "n#,##0.0", False),
     "c_mes_texto": ("Mes", "DATENAME('month', [Fecha]) + ' de ' + STR(YEAR([Fecha]))", "string", "dimension", "nominal", None, False),
+    "c_origen_fob_max": ("FOB del principal origen", f"{{FIXED : MAX({{FIXED [País de origen] : SUM({U})}})}}", "real", "measure", "quantitative", None, False),
+    "c_origen_principal": ("Principal origen", f"{{FIXED : MAX(IF {{FIXED [País de origen] : SUM({U})}} = [c_origen_fob_max] THEN [País de origen] END)}}", "string", "dimension", "nominal", None, False),
+    "c_peso_origen_principal": ("Peso del principal origen", f"MIN([c_origen_fob_max]) / MIN({{FIXED : SUM({U})}})", "real", "measure", "quantitative", "p0.0%", False),
+    "c_rubro_fob_max": ("FOB del principal rubro", f"{{FIXED : MAX({{FIXED [Rubro] : SUM({U})}})}}", "real", "measure", "quantitative", None, False),
+    "c_rubro_principal": ("Principal rubro", f"{{FIXED : MAX(IF {{FIXED [Rubro] : SUM({U})}} = [c_rubro_fob_max] THEN [Rubro] END)}}", "string", "dimension", "nominal", None, False),
+    "c_peso_rubro_principal": ("Peso del principal rubro", f"MIN([c_rubro_fob_max]) / MIN({{FIXED : SUM({U})}})", "real", "measure", "quantitative", "p0.0%", False),
     "c_items_miles": ("Ítems de despacho (miles)", "[Ítems] / 1000", "real", "measure", "quantitative", "n#,##0", False),
     "c_origen_elegido": ("Origen elegido", "IF COUNTD([País de origen]) = 1 THEN MIN([País de origen]) ELSE 'Todos los orígenes' END",
                          "string", "measure", "nominal", None, False),
@@ -355,13 +361,13 @@ def cifra(nombre: str, i) -> str:
                 panes=pane("Text", [("text", i)], etiqueta_xml=etiqueta(run(valor(i), d.TINTA, 20, F_MEDIA)), estilo_marca=ETIQUETAS))
 
 
-def primero(nombre: str, campo: str, peso_de: str = "c_peso") -> str:
-    """Una tarjeta con el primero del ranking y su peso."""
-    k, peso, base = dim(campo), calc(peso_de), suma("FOB últimos 12 meses")
-    return hoja(nombre, [k, peso, base], vista=primeros(k, 1, f"SUM({U})"), estilo=CELDA_DE_TARJETA,
+def primero(nombre: str, clave: str) -> str:
+    """Tarjeta con el principal (origen o rubro) y su peso. Sale de cálculos LOD de una sola marca, como las tarjetas numéricas:
+    con una dimensión y un filtro de "1 primero", Tableau Public la mostraba como #### en la web."""
+    k, peso = inst(f"c_{clave}_principal", "Attribute", "nominal"), calc(f"c_peso_{clave}_principal")
+    return hoja(nombre, [k, peso], estilo=CELDA_DE_TARJETA,
                 panes=pane("Text", [("text", k), ("text", peso)], estilo_marca=ETIQUETAS,
                            etiqueta_xml=etiqueta(run(valor(k), d.TINTA, 12, F_MEDIA), run("  " + valor(peso), d.SECUNDARIO, 10))))
-    # Un solo renglón: en la web, Tableau dibuja la letra algo más grande y dos renglones no entran (sale ####)
 
 
 def ancho_de_nombres(i, px_: int) -> str:
@@ -422,8 +428,8 @@ def hojas() -> dict[str, str]:
     # Panorama
     h["KPI importado"] = cifra("KPI importado", calc("c_kpi_u12"))
     h["KPI variación"] = cifra("KPI variación", calc("c_var"))
-    h["KPI origen"] = primero("KPI origen", "País de origen")
-    h["KPI rubro"] = primero("KPI rubro", "Rubro")
+    h["KPI origen"] = primero("KPI origen", "origen")
+    h["KPI rubro"] = primero("KPI rubro", "rubro")
     media = calc("c_mm12")
     hitos, formato_de_hitos = lineas_de_hitos(FECHA)
     h["Evolución mensual"] = hoja(

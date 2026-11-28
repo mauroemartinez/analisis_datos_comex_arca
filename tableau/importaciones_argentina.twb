@@ -78,6 +78,12 @@
       <column caption="Energía eléctrica declarada (miles de millones USD)" datatype="real" default-format="n#,##0.0" name="[c_electrica]" role="measure" type="quantitative"><calculation class='tableau' formula="[FOB energía eléctrica] / 1000000000"></calculation></column>
       <column caption="Energía eléctrica declarada, donde supera a los combustibles" datatype="real" default-format="n#,##0.0" name="[c_electrica_arriba]" role="measure" type="quantitative"><calculation class='tableau' formula="IF SUM([c_electrica]) &gt; SUM([c_combustibles]) THEN SUM([c_electrica]) END"></calculation></column>
       <column caption="Mes" datatype="string" name="[c_mes_texto]" role="dimension" type="nominal"><calculation class='tableau' formula="DATENAME('month', [Fecha]) + ' de ' + STR(YEAR([Fecha]))"></calculation></column>
+      <column caption="FOB del principal origen" datatype="real" name="[c_origen_fob_max]" role="measure" type="quantitative"><calculation class='tableau' formula="{FIXED : MAX({FIXED [País de origen] : SUM([FOB últimos 12 meses])})}"></calculation></column>
+      <column caption="Principal origen" datatype="string" name="[c_origen_principal]" role="dimension" type="nominal"><calculation class='tableau' formula="{FIXED : MAX(IF {FIXED [País de origen] : SUM([FOB últimos 12 meses])} = [c_origen_fob_max] THEN [País de origen] END)}"></calculation></column>
+      <column caption="Peso del principal origen" datatype="real" default-format="p0.0%" name="[c_peso_origen_principal]" role="measure" type="quantitative"><calculation class='tableau' formula="MIN([c_origen_fob_max]) / MIN({FIXED : SUM([FOB últimos 12 meses])})"></calculation></column>
+      <column caption="FOB del principal rubro" datatype="real" name="[c_rubro_fob_max]" role="measure" type="quantitative"><calculation class='tableau' formula="{FIXED : MAX({FIXED [Rubro] : SUM([FOB últimos 12 meses])})}"></calculation></column>
+      <column caption="Principal rubro" datatype="string" name="[c_rubro_principal]" role="dimension" type="nominal"><calculation class='tableau' formula="{FIXED : MAX(IF {FIXED [Rubro] : SUM([FOB últimos 12 meses])} = [c_rubro_fob_max] THEN [Rubro] END)}"></calculation></column>
+      <column caption="Peso del principal rubro" datatype="real" default-format="p0.0%" name="[c_peso_rubro_principal]" role="measure" type="quantitative"><calculation class='tableau' formula="MIN([c_rubro_fob_max]) / MIN({FIXED : SUM([FOB últimos 12 meses])})"></calculation></column>
       <column caption="Ítems de despacho (miles)" datatype="real" default-format="n#,##0" name="[c_items_miles]" role="measure" type="quantitative"><calculation class='tableau' formula="[Ítems] / 1000"></calculation></column>
       <column caption="Origen elegido" datatype="string" name="[c_origen_elegido]" role="measure" type="nominal"><calculation class='tableau' formula="IF COUNTD([País de origen]) = 1 THEN MIN([País de origen]) ELSE 'Todos los orígenes' END"></calculation></column>
       <column caption="Rubro elegido" datatype="string" name="[c_rubro_elegido]" role="measure" type="nominal"><calculation class='tableau' formula="IF COUNTD([Rubro]) = 1 THEN MIN([Rubro]) ELSE 'Todos los rubros' END"></calculation></column>
@@ -244,12 +250,13 @@
           <datasource-dependencies datasource='federated.importaciones'>
             <column datatype="string" name="[País de origen]" role="dimension" type="nominal" />
             <column datatype="real" name="[FOB últimos 12 meses]" role="measure" type="quantitative" />
-            <column caption="Peso en los últimos 12 meses" datatype="real" default-format="p0.0%" name="[c_peso]" role="measure" type="quantitative"><calculation class='tableau' formula="SUM([FOB últimos 12 meses]) / MIN({FIXED : SUM([FOB últimos 12 meses])})"></calculation></column>
-            <column-instance column="[País de origen]" derivation="None" name="[none:País de origen:nk]" pivot='key' type="nominal" />
-            <column-instance column="[c_peso]" derivation="User" name="[usr:c_peso:qk]" pivot='key' type="quantitative" />
-            <column-instance column="[FOB últimos 12 meses]" derivation="Sum" name="[sum:FOB últimos 12 meses:qk]" pivot='key' type="quantitative" />
+            <column caption="FOB del principal origen" datatype="real" name="[c_origen_fob_max]" role="measure" type="quantitative"><calculation class='tableau' formula="{FIXED : MAX({FIXED [País de origen] : SUM([FOB últimos 12 meses])})}"></calculation></column>
+            <column caption="Principal origen" datatype="string" name="[c_origen_principal]" role="dimension" type="nominal"><calculation class='tableau' formula="{FIXED : MAX(IF {FIXED [País de origen] : SUM([FOB últimos 12 meses])} = [c_origen_fob_max] THEN [País de origen] END)}"></calculation></column>
+            <column caption="Peso del principal origen" datatype="real" default-format="p0.0%" name="[c_peso_origen_principal]" role="measure" type="quantitative"><calculation class='tableau' formula="MIN([c_origen_fob_max]) / MIN({FIXED : SUM([FOB últimos 12 meses])})"></calculation></column>
+            <column-instance column="[c_origen_principal]" derivation="Attribute" name="[attr:c_origen_principal:nk]" pivot='key' type="nominal" />
+            <column-instance column="[c_peso_origen_principal]" derivation="User" name="[usr:c_peso_origen_principal:qk]" pivot='key' type="quantitative" />
           </datasource-dependencies>
-          <filter class='categorical' column="[federated.importaciones].[none:País de origen:nk]"><groupfilter count='1' end='top' function='end' units='records' user:ui-marker='end' user:ui-top-by-field='true'><groupfilter direction='DESC' expression="SUM([FOB últimos 12 meses])" function='order' user:ui-marker='order'><groupfilter function='level-members' level="[none:País de origen:nk]" user:ui-enumeration='all' user:ui-marker='enumerate' /></groupfilter></groupfilter></filter>
+
           <aggregation value='true' />
         </view>
         <style>
@@ -275,7 +282,7 @@
           <style-rule element='cell'><format attr='width' value='272' /><format attr='height' value='48' /><format attr='text-align' value='left' /></style-rule>
         </style>
         <panes>
-          <pane selection-relaxation-option='selection-relaxation-allow'><view><breakdown value='auto' /></view><mark class="Text" /><encodings><text column="[federated.importaciones].[none:País de origen:nk]" /><text column="[federated.importaciones].[usr:c_peso:qk]" /></encodings><customized-label><formatted-text><run fontcolor='#f0eee9' fontname="Tableau Medium" fontsize='12'>&lt;[federated.importaciones].[none:País de origen:nk]&gt;</run><run fontcolor='#bbc5d1' fontname="Tableau Book" fontsize='10'>  &lt;[federated.importaciones].[usr:c_peso:qk]&gt;</run></formatted-text></customized-label><style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /></style-rule></style></pane>
+          <pane selection-relaxation-option='selection-relaxation-allow'><view><breakdown value='auto' /></view><mark class="Text" /><encodings><text column="[federated.importaciones].[attr:c_origen_principal:nk]" /><text column="[federated.importaciones].[usr:c_peso_origen_principal:qk]" /></encodings><customized-label><formatted-text><run fontcolor='#f0eee9' fontname="Tableau Medium" fontsize='12'>&lt;[federated.importaciones].[attr:c_origen_principal:nk]&gt;</run><run fontcolor='#bbc5d1' fontname="Tableau Book" fontsize='10'>  &lt;[federated.importaciones].[usr:c_peso_origen_principal:qk]&gt;</run></formatted-text></customized-label><style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /></style-rule></style></pane>
         </panes>
         <rows></rows>
         <cols></cols>
@@ -290,12 +297,13 @@
           <datasource-dependencies datasource='federated.importaciones'>
             <column datatype="string" name="[Rubro]" role="dimension" type="nominal" />
             <column datatype="real" name="[FOB últimos 12 meses]" role="measure" type="quantitative" />
-            <column caption="Peso en los últimos 12 meses" datatype="real" default-format="p0.0%" name="[c_peso]" role="measure" type="quantitative"><calculation class='tableau' formula="SUM([FOB últimos 12 meses]) / MIN({FIXED : SUM([FOB últimos 12 meses])})"></calculation></column>
-            <column-instance column="[Rubro]" derivation="None" name="[none:Rubro:nk]" pivot='key' type="nominal" />
-            <column-instance column="[c_peso]" derivation="User" name="[usr:c_peso:qk]" pivot='key' type="quantitative" />
-            <column-instance column="[FOB últimos 12 meses]" derivation="Sum" name="[sum:FOB últimos 12 meses:qk]" pivot='key' type="quantitative" />
+            <column caption="FOB del principal rubro" datatype="real" name="[c_rubro_fob_max]" role="measure" type="quantitative"><calculation class='tableau' formula="{FIXED : MAX({FIXED [Rubro] : SUM([FOB últimos 12 meses])})}"></calculation></column>
+            <column caption="Principal rubro" datatype="string" name="[c_rubro_principal]" role="dimension" type="nominal"><calculation class='tableau' formula="{FIXED : MAX(IF {FIXED [Rubro] : SUM([FOB últimos 12 meses])} = [c_rubro_fob_max] THEN [Rubro] END)}"></calculation></column>
+            <column caption="Peso del principal rubro" datatype="real" default-format="p0.0%" name="[c_peso_rubro_principal]" role="measure" type="quantitative"><calculation class='tableau' formula="MIN([c_rubro_fob_max]) / MIN({FIXED : SUM([FOB últimos 12 meses])})"></calculation></column>
+            <column-instance column="[c_rubro_principal]" derivation="Attribute" name="[attr:c_rubro_principal:nk]" pivot='key' type="nominal" />
+            <column-instance column="[c_peso_rubro_principal]" derivation="User" name="[usr:c_peso_rubro_principal:qk]" pivot='key' type="quantitative" />
           </datasource-dependencies>
-          <filter class='categorical' column="[federated.importaciones].[none:Rubro:nk]"><groupfilter count='1' end='top' function='end' units='records' user:ui-marker='end' user:ui-top-by-field='true'><groupfilter direction='DESC' expression="SUM([FOB últimos 12 meses])" function='order' user:ui-marker='order'><groupfilter function='level-members' level="[none:Rubro:nk]" user:ui-enumeration='all' user:ui-marker='enumerate' /></groupfilter></groupfilter></filter>
+
           <aggregation value='true' />
         </view>
         <style>
@@ -321,7 +329,7 @@
           <style-rule element='cell'><format attr='width' value='272' /><format attr='height' value='48' /><format attr='text-align' value='left' /></style-rule>
         </style>
         <panes>
-          <pane selection-relaxation-option='selection-relaxation-allow'><view><breakdown value='auto' /></view><mark class="Text" /><encodings><text column="[federated.importaciones].[none:Rubro:nk]" /><text column="[federated.importaciones].[usr:c_peso:qk]" /></encodings><customized-label><formatted-text><run fontcolor='#f0eee9' fontname="Tableau Medium" fontsize='12'>&lt;[federated.importaciones].[none:Rubro:nk]&gt;</run><run fontcolor='#bbc5d1' fontname="Tableau Book" fontsize='10'>  &lt;[federated.importaciones].[usr:c_peso:qk]&gt;</run></formatted-text></customized-label><style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /></style-rule></style></pane>
+          <pane selection-relaxation-option='selection-relaxation-allow'><view><breakdown value='auto' /></view><mark class="Text" /><encodings><text column="[federated.importaciones].[attr:c_rubro_principal:nk]" /><text column="[federated.importaciones].[usr:c_peso_rubro_principal:qk]" /></encodings><customized-label><formatted-text><run fontcolor='#f0eee9' fontname="Tableau Medium" fontsize='12'>&lt;[federated.importaciones].[attr:c_rubro_principal:nk]&gt;</run><run fontcolor='#bbc5d1' fontname="Tableau Book" fontsize='10'>  &lt;[federated.importaciones].[usr:c_peso_rubro_principal:qk]&gt;</run></formatted-text></customized-label><style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='false' /></style-rule></style></pane>
         </panes>
         <rows></rows>
         <cols></cols>
