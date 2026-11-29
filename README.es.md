@@ -49,8 +49,8 @@ Las importaciones de Argentina de 2019 a 2026, armadas tres veces: en Tableau, e
     <th width="50%"><img src="https://img.icons8.com/color/48/tableau-software.png" width="26" alt="" align="absmiddle"> Tableau</th>
   </tr>
   <tr>
-    <td><img src="assets/power-bi-vs-tableau/power-bi.gif" alt="El informe de Power BI, página por página"></td>
-    <td><img src="assets/power-bi-vs-tableau/tableau.gif" alt="El tablero de Tableau, página por página"></td>
+    <td><img src="assets/tres-tableros/power-bi-importaciones.gif" alt="El informe de Power BI, página por página"></td>
+    <td><img src="assets/tres-tableros/tableau-importaciones.gif" alt="El tablero de Tableau, página por página"></td>
   </tr>
   <tr>
     <td>Proyecto en <a href="powerbi/"><code>powerbi/</code></a>: abrir <code>Importaciones_Argentina.pbip</code> con Power BI Desktop.</td>
@@ -63,7 +63,7 @@ Las importaciones de Argentina de 2019 a 2026, armadas tres veces: en Tableau, e
     <th><img src="https://img.icons8.com/color/48/streamlit.png" width="26" alt="" align="absmiddle"> Streamlit</th>
   </tr>
   <tr>
-    <td><img src="assets/power-bi-vs-tableau/streamlit.gif" alt="La app de Streamlit, página por página"></td>
+    <td><img src="assets/tres-tableros/streamlit-importaciones.gif" alt="La app de Streamlit, página por página"></td>
   </tr>
   <tr>
     <td><a href="https://importaciones-argentina-globalaize.streamlit.app/">Publicada en Streamlit Community Cloud</a>, en castellano e inglés, con tema oscuro y claro. Código en <a href="streamlit_app/"><code>streamlit_app/</code></a>.</td>

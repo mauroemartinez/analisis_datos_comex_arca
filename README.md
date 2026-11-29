@@ -49,8 +49,8 @@ Argentina's imports from 2019 to 2026, built three times: in Tableau, in Power B
     <th width="50%"><img src="https://img.icons8.com/color/48/tableau-software.png" width="26" alt="" align="absmiddle"> Tableau</th>
   </tr>
   <tr>
-    <td><img src="assets/power-bi-vs-tableau/power-bi.gif" alt="The Power BI report, page by page"></td>
-    <td><img src="assets/power-bi-vs-tableau/tableau.gif" alt="The Tableau dashboard, page by page"></td>
+    <td><img src="assets/tres-tableros/power-bi-importaciones.gif" alt="The Power BI report, page by page"></td>
+    <td><img src="assets/tres-tableros/tableau-importaciones.gif" alt="The Tableau dashboard, page by page"></td>
   </tr>
   <tr>
     <td>Project in <a href="powerbi/"><code>powerbi/</code></a>: open <code>Importaciones_Argentina.pbip</code> with Power BI Desktop.</td>
@@ -63,7 +63,7 @@ Argentina's imports from 2019 to 2026, built three times: in Tableau, in Power B
     <th><img src="https://img.icons8.com/color/48/streamlit.png" width="26" alt="" align="absmiddle"> Streamlit</th>
   </tr>
   <tr>
-    <td><img src="assets/power-bi-vs-tableau/streamlit.gif" alt="The Streamlit app, page by page"></td>
+    <td><img src="assets/tres-tableros/streamlit-importaciones.gif" alt="The Streamlit app, page by page"></td>
   </tr>
   <tr>
     <td><a href="https://importaciones-argentina-globalaize.streamlit.app/">Live on Streamlit Community Cloud</a>, in English and Spanish, dark and light. Code in <a href="streamlit_app/"><code>streamlit_app/</code></a>.</td>
