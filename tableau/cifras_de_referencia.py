@@ -1,8 +1,8 @@
 """Cifras de referencia del resumen, calculadas con DuckDB: sirven para comprobar que cada tablero muestra lo mismo.
 
 Tableau, Power BI y Streamlit leen el mismo resumen (tableau/importaciones_argentina.parquet) pero cada uno hace sus
-cuentas a su manera: expresiones LOD en Tableau, medidas DAX en Power BI, pandas en Streamlit. Este script las hace
-una cuarta vez, en SQL, y las imprime para comparar a ojo o desde un test.
+cuentas a su manera: expresiones LOD en Tableau, medidas DAX en Power BI y consultas SQL en Streamlit. Este script las
+hace una vez más, por separado, y las imprime para comparar a ojo o desde un test (streamlit_app/tests las usa).
 
 Uso: python tableau/cifras_de_referencia.py
 """

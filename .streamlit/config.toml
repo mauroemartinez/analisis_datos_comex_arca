@@ -1,0 +1,22 @@
+# Tema de la app de Streamlit (streamlit_app/app.py), con los colores de la marca GlobalAIze.
+# Arranca con el tema del sistema de quien mira; los botones Oscuro / Claro de la app lo cambian
+# (parámetro ?tema=claro o ?tema=oscuro) y la app pinta todo, gráficos incluidos.
+[theme.dark]
+primaryColor = "#0DA4CF"
+backgroundColor = "#040F23"
+secondaryBackgroundColor = "#051E45"
+textColor = "#F0EEE9"
+font = "sans serif"
+
+[theme.light]
+primaryColor = "#1687A9"
+backgroundColor = "#F3F1EC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#051E45"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

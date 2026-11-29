@@ -1,5 +1,6 @@
 # Python
 __pycache__/
+.pytest_cache/
 *.py[cod]
 .venv/
 venv/
@@ -32,6 +33,9 @@ Thumbs.db
 *.parquet
 # El conjunto de ejemplo del explorador publicado (0,9 MB, solo empresas) si se versiona.
 !/explorer/demo/*.parquet
+# El resumen que lee el tablero de Streamlit publicado también: agregados por mes, capítulo, origen y vía (3,6 MB),
+# sin despachos, empresas ni posiciones completas. Lo deja streamlit_app/exportar_datos.py.
+!/streamlit_app/datos/*.parquet
 *.feather
 *.arrow
 *.lst

@@ -1,0 +1,7 @@
+# Lo que necesita el tablero de Streamlit (streamlit_app/app.py). Va aparte del requirements.txt de la raíz:
+# la app no necesita Polars, Jupyter ni el resto del proyecto.
+streamlit==1.67.0
+duckdb==1.5.5
+pandas==3.0.5
+plotly==7.0.0
+pyarrow==25.0.1
