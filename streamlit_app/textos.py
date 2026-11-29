@@ -181,6 +181,23 @@ VIAS_EN = {"Marítima": "Sea", "Camión": "Truck", "Aérea": "Air", "Ductos": "P
 ORIGENES_EN = {
     "Tierra del Fuego y zonas francas": "Tierra del Fuego and free trade zones", "Argentina (reimportación)": "Argentina (reimport)",
     "Sin Dato": "Not reported",
+    # Orígenes de muy poco peso que el resumen no trae con nombre en inglés (así los escribe la base)
+    "Indet.(Asia)": "Unspecified (Asia)", "Indet.(Europa)": "Unspecified (Europe)", "Indet.(America)": "Unspecified (Americas)",
+    "Indet.(Africa)": "Unspecified (Africa)", "Indet.(Oceania)": "Unspecified (Oceania)",
+    "T Au Palest Gaza Jer": "Palestinian territories", "T V A Reino Unido Am": "British territories (Americas)",
+    "T V A Reino Unido Eu": "British territories (Europe)", "T V A Reino Unido Oc": "British territories (Oceania)",
+    "T V A Australia Ocea": "Australian territories (Oceania)", "T V A Nva Zelanda Oc": "New Zealand territories (Oceania)",
+    "T Vinc A Espana Afr.": "Spanish territories (Africa)", "T V A Dinamarca Amer": "Danish territories (Americas)",
+    "T Vinc A Francia,Afr": "French territories (Africa)", "T V A Francia (Ocean": "French territories (Oceania)",
+    "T V A Francia, Amer": "French territories (Americas)", "T Vinc A Usa, Americ": "US territories (Americas)",
+    "T V A Usa (Oceania)": "US territories (Oceania)",
+    "Seychelles": "Seychelles", "Swazilandia": "Eswatini", "Comoras": "Comoros", "Dominica": "Dominica",
+    "Maldives,Islas": "Maldives", "Sto.Tome Y Principe": "Sao Tome and Principe", "Tonga": "Tonga",
+    "Cabo Verde,Islas": "Cape Verde", "Santa Lucia": "Saint Lucia", "Nauru": "Nauru", "Vanatu": "Vanuatu", "Tuvalu": "Tuvalu",
+    "Micronesia,Est.Feder": "Micronesia", "Kiribati, Islas": "Kiribati", "Salomon,Islas": "Solomon Islands",
+    "Islas Malvinas": "Malvinas (Falkland) Islands", "Santa Sede(Vaticano)": "Holy See (Vatican)", "Eritrea": "Eritrea",
+    "Timor Oriental": "Timor-Leste", "Marshall,Islas": "Marshall Islands", "Marianas,Islas": "Northern Mariana Islands",
+    "S.Vicente Y Las Gran": "Saint Vincent and the Grenadines", "Palau": "Palau", "Samoa Occidental": "Samoa",
 }
 # Capítulos del Sistema Armonizado, por sus dos dígitos
 CAPITULOS_EN = {

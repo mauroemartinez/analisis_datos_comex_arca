@@ -152,3 +152,11 @@ def test_los_colores_son_los_de_tableau_y_power_bi():
     assert {grupo: oscuro[clave] for grupo, clave in estilo.COLOR_GRUPO.items()} == d.COLOR_GRUPO
     assert {via: oscuro[clave] for via, clave in estilo.COLOR_VIA.items()} == d.COLOR_VIA
     assert (oscuro["papel"], oscuro["tinta"], oscuro["magenta"]) == (d.PAGINA, d.TINTA, d.MAGENTA)
+
+
+def test_todos_los_origenes_tienen_nombre_en_ingles(con):
+    """Ningún origen sale en la versión en inglés con el nombre crudo de la base."""
+    from textos import ORIGENES_EN
+    meta = q.metadatos(con)
+    sin_nombre = [o for o in meta["origenes"] if not meta["origen_en"].get(o) and o not in ORIGENES_EN]
+    assert sin_nombre == []

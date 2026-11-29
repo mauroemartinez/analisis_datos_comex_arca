@@ -80,7 +80,7 @@ Cada GIF hace el mismo recorrido: el panorama, un clic en Brasil (toda la págin
 | `Data/impo_historico.parquet` | Las mismas filas en Parquet ordenado y comprimido con zstd | 683,9 millones | 2,17 GiB |
 | `tableau/importaciones_argentina.parquet` | Resumen de DuckDB desde 2019: una fila por mes, capítulo, origen y vía de transporte | 539.822 | 5,1 MB |
 | `streamlit_app/datos/importaciones.parquet` | El mismo resumen, solo con las columnas que consulta la app. Está en el repo, así la app corre con solo clonarlo | 538.026 | 3,6 MB |
-| Los tableros en sí | El libro de Tableau (XML), el proyecto de Power BI (TMDL y JSON) y la app de Streamlit (Python) | | 169 KB, 326 KB y 96 KB de texto |
+| Los tableros en sí | El libro de Tableau (XML), el proyecto de Power BI (TMDL y JSON) y la app de Streamlit (Python) | | 169 KB, 678 KB (348 KB son el tema de colores) y 98 KB de texto |
 
 DuckDB hace el paso del medio en menos de dos minutos en una notebook, sin servidor de base de datos. Lee 655 millones de filas (de 2019 en adelante), deja una fila por ítem (el FOB se repite en cada concepto de arancel del ítem, así que sumar filas lo contaría varias veces) y agrupa 43 millones de ítems en el resumen. Parquet es la razón de que los archivos pesen tan poco: es columnar, guarda los tipos y va comprimido, así que Power BI lee fechas y números tal cual, sin adivinar separadores ni decimales, y la app de Streamlit carga la tabla entera en memoria en una fracción de segundo. Tableau recibe el mismo resumen como extracción Hyper (10,7 MB), que es lo que exige Tableau Public. En CSV pesaría 74 MB.
 
