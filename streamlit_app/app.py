@@ -387,7 +387,7 @@ def pagina_logistica(f: q.Filtros) -> None:
         else:
             fig = g.barras([vias[v] for v in df["via"]], list(df["fob_por_item"]), [f"{T['usd']} {g.num(v, 0)}" for v in df["fob_por_item"]],
                            [C[estilo.COLOR_VIA[v]] for v in df["via"]], list(df["via"]),
-                           [f"{T['usd']} {g.num(v, 0)} · {g.num(n, 0)} ítems" for v, n in zip(df["fob_por_item"], df["items"])], 262)
+                           [f"{T['usd']} {g.num(v, 0)} · {g.num(n, 0)} {T['items']}" for v, n in zip(df["fob_por_item"], df["items"])], 262)
             dibujar(fig, "valor_por_item")
 
 

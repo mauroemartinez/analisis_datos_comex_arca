@@ -116,7 +116,7 @@ La energía eléctrica (NCM 2716) queda afuera: sus declaraciones suman unos USD
 
 ### Los números son los mismos
 
-`python tableau/cifras_de_referencia.py` vuelve a calcular las cifras principales, en SQL con DuckDB. Los tres tableros las muestran: USD 63.400 millones importados en los últimos 12 meses (1,9 % menos que en los 12 anteriores), China como primer origen con el 25,3 % (5,9 puntos más que en 2019) y el 48,3 % por vía marítima. Después de un clic en Brasil: USD 13.500 millones (14,3 % menos), el 40,9 % en vehículos y el 56,0 % por camión.
+`python tableau/cifras_de_referencia.py` vuelve a calcular las cifras principales, en SQL con DuckDB. Los tres tableros las muestran: USD 63.400 millones importados en los últimos 12 meses (1,9 % menos que en los 12 anteriores), China como primer origen con el 25,3 % (5,9 puntos más que en 2019) y el 48,3 % por vía marítima. Después de un clic en Brasil (lo comprueban las pruebas de la app de Streamlit): USD 13.500 millones (14,3 % menos), el 40,9 % en vehículos y el 56,0 % por camión.
 
 ### Para rearmarlos
 

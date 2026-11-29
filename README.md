@@ -116,7 +116,7 @@ Electricity (HS 2716) is left out: its declarations add about USD 40 billion wit
 
 ### The numbers are the same
 
-`python tableau/cifras_de_referencia.py` computes the key figures again, in SQL with DuckDB. The three dashboards show them: USD 63.4 billion imported in the last 12 months (1.9% less than the 12 before), China as the first origin with 25.3% (5.9 points more than in 2019), 48.3% arriving by sea. After a click on Brazil: USD 13.5 billion (14.3% less), 40.9% of it vehicles and 56.0% by truck.
+`python tableau/cifras_de_referencia.py` computes the key figures again, in SQL with DuckDB. The three dashboards show them: USD 63.4 billion imported in the last 12 months (1.9% less than the 12 before), China as the first origin with 25.3% (5.9 points more than in 2019), 48.3% arriving by sea. After a click on Brazil (the Streamlit tests check these): USD 13.5 billion (14.3% less), 40.9% of it vehicles and 56.0% by truck.
 
 ### Rebuilding them
 

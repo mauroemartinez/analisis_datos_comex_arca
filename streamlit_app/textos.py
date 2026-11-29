@@ -79,7 +79,7 @@ TEXTOS = {
                "Código abierto en <a href=\"{repo}\" target=\"_blank\">GitHub</a>.",
         "filtro_activo": "Filtrado por", "quitar": "Quitar filtros",
         "puntos": "puntos", "peso": "Peso", "valor": "Valor", "variacion": "Variación", "anio": "Año", "mes": "Mes",
-        "todos": "Todo lo importado",
+        "todos": "Todo lo importado", "items": "ítems",
     },
     "en": {
         "titulo": "Argentina's imports",
@@ -154,7 +154,7 @@ TEXTOS = {
                "Open source on <a href=\"{repo}\" target=\"_blank\">GitHub</a>.",
         "filtro_activo": "Filtered by", "quitar": "Clear filters",
         "puntos": "points", "peso": "Share", "valor": "Value", "variacion": "Change", "anio": "Year", "mes": "Month",
-        "todos": "All imports",
+        "todos": "All imports", "items": "items",
     },
 }
 
