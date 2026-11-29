@@ -17,7 +17,7 @@ With this repository you can:
 2. **Turn it into compressed Parquet and merge it into a single history**, as small as possible (2018 to today, about 2 GB), queried in seconds with DuckDB or Polars.
 3. **Explore it on the same page as the link above, but with your data and on your computer:** open the files you downloaded and filter by importer, NCM code, country, customs office and dates, with charts and CSV export. Nothing is uploaded anywhere.
 4. **Query it with Python or SQL** and export it to Excel.
-5. **See it as a dashboard, twice:** the same five pages of Argentina's imports built in Tableau ([live](https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama)) and in Power BI, both generated from code and compared [below](#the-same-dashboard-in-tableau-and-power-bi).
+5. **See it as a dashboard, three times:** the same five pages of Argentina's imports built in Tableau ([live](https://public.tableau.com/app/profile/mauro.martinez2385/viz/importaciones_argentina/Panorama)), in Power BI and as a Streamlit app ([live](https://importaciones-argentina-globalaize.streamlit.app/)), all from code and compared [below](#the-same-dashboard-in-tableau-power-bi-and-streamlit).
 
 Step by step, with screenshots: [docs/TUTORIAL.en.md](docs/TUTORIAL.en.md).
 
@@ -29,7 +29,7 @@ This repository is ready to be published: it does not include monthly databases,
 
 ## Stack
 
-Python with DuckDB, Polars, pandas and PyArrow over Parquet (zstd); Jupyter notebooks with Matplotlib; the web explorer is a single static page with DuckDB-WASM and hand-drawn SVG charts, published on GitHub Pages by a GitHub Actions workflow (`.github/workflows/pages.yml`). The dashboards are generated from Python: the Tableau workbook as XML over a Hyper extract, and the Power BI project as TMDL and JSON.
+Python with DuckDB, Polars, pandas and PyArrow over Parquet (zstd); Jupyter notebooks with Matplotlib; the web explorer is a single static page with DuckDB-WASM and hand-drawn SVG charts, published on GitHub Pages by a GitHub Actions workflow (`.github/workflows/pages.yml`). The dashboards come from Python: the Tableau workbook as XML over a Hyper extract, the Power BI project as TMDL and JSON, and a Streamlit app with DuckDB and Plotly.
 
 ## What it is for
 
@@ -39,9 +39,9 @@ Python with DuckDB, Polars, pandas and PyArrow over Parquet (zstd); Jupyter note
 - Filtering NCM codes from an editable local list.
 - Exploring it through tutorials (`notebooks/`) or a backend-free web explorer (`explorer/`), which you can [try online with sample data](https://mauroemartinez.github.io/analisis_datos_comex_arca/?demo=1). A [step-by-step tutorial](docs/TUTORIAL.en.md) shows how.
 
-## The same dashboard in Tableau and Power BI
+## The same dashboard in Tableau, Power BI and Streamlit
 
-Argentina's imports from 2019 to 2026, built twice: once in Tableau and once in Power BI. Same data (one DuckDB summary), same five pages, same panels in the same places, same GlobalAIze look. Both are generated from code, so what changes from one side to the other is the tool, not the analysis.
+Argentina's imports from 2019 to 2026, built three times: in Tableau, in Power BI and as a Streamlit app. Same data (one DuckDB summary), same five pages, same GlobalAIze look and the same figures. All three come from code, so what changes from one to the other is the tool, not the analysis.
 
 <table>
   <tr>
@@ -58,7 +58,19 @@ Argentina's imports from 2019 to 2026, built twice: once in Tableau and once in 
   </tr>
 </table>
 
-Each GIF follows the same path: the overview, a click on Brazil (the whole page becomes Brazil), origins, products, logistics and method. The Power BI report is not published online, because sharing one needs a paid license: it lives here as a project that anyone can open.
+<table>
+  <tr>
+    <th><img src="https://img.icons8.com/color/48/streamlit.png" width="26" alt="" align="absmiddle"> Streamlit</th>
+  </tr>
+  <tr>
+    <td><img src="assets/power-bi-vs-tableau/streamlit.gif" alt="The Streamlit app, page by page"></td>
+  </tr>
+  <tr>
+    <td><a href="https://importaciones-argentina-globalaize.streamlit.app/">Live on Streamlit Community Cloud</a>, in English and Spanish, dark and light. Code in <a href="streamlit_app/"><code>streamlit_app/</code></a>.</td>
+  </tr>
+</table>
+
+Each GIF follows the same path: the overview, a click on Brazil (the whole page becomes Brazil), origins, products, logistics and method. The Power BI report is not published online, because sharing one needs a paid license: it lives here as a project that anyone can open. The Streamlit app sleeps when nobody uses it and takes a few seconds to wake up.
 
 ### From about 710 GiB of text to a 5 MB file
 
@@ -67,56 +79,67 @@ Each GIF follows the same path: the overview, a click on Brazil (the whole page 
 | ARCA's monthly `.lst` files | Raw text, one row per tariff concept | | about 710 GiB ([estimated](#how-much-space-parquet-saves-compared-with-the-raw-lst)) |
 | `Data/impo_historico.parquet` | The same rows as sorted, zstd-compressed Parquet | 683.9 million | 2.17 GiB |
 | `tableau/importaciones_argentina.parquet` | DuckDB summary from 2019: one row per month, HS chapter, origin and transport mode | 539,822 | 5.1 MB |
-| The dashboards themselves | The Tableau workbook (XML) and the Power BI project (TMDL and JSON) | | 169 KB and 326 KB of text |
+| `streamlit_app/datos/importaciones.parquet` | The same summary with only the columns the app queries. It is in the repo, so the app runs from a clone | 538,026 | 3.6 MB |
+| The dashboards themselves | The Tableau workbook (XML), the Power BI project (TMDL and JSON) and the Streamlit app (Python) | | 169 KB, 326 KB and 96 KB of text |
 
-DuckDB does the middle step in under two minutes on a laptop, with no database server. It reads 655 million rows (2019 onward), keeps one row per item (the FOB value repeats on every tariff concept of an item, so adding up rows would count it several times) and groups 43 million items into the summary. Parquet is why the files are this small: it is columnar, typed and compressed, so Power BI reads dates and numbers as they are, with no separators or decimal marks to guess. Tableau gets the same summary as a Hyper extract (10.7 MB), which is what Tableau Public requires. As CSV it would weigh 74 MB.
+DuckDB does the middle step in under two minutes on a laptop, with no database server. It reads 655 million rows (2019 onward), keeps one row per item (the FOB value repeats on every tariff concept of an item, so adding up rows would count it several times) and groups 43 million items into the summary. Parquet is why the files are this small: it is columnar, typed and compressed, so Power BI reads dates and numbers as they are, with no separators or decimal marks to guess, and the Streamlit app loads the whole table in memory in a fraction of a second. Tableau gets the same summary as a Hyper extract (10.7 MB), which is what Tableau Public requires. As CSV it would weigh 74 MB.
 
-Electricity (HS 2716) is left out: its declarations add about USD 40 billion with items repeated beyond what the interconnection can carry, which doubled the weight of fuels. Both dashboards have a Method page that shows it.
+Electricity (HS 2716) is left out: its declarations add about USD 40 billion with items repeated beyond what the interconnection can carry, which doubled the weight of fuels. All three dashboards have a Method page that shows it.
 
-### Same panel, two ways
+### Same panel, three ways
 
-| Panel | Tableau | Power BI |
-|---|---|---|
-| Cards | Text sheets. "Top origin" and "top product" are nested `FIXED` expressions that return a single mark | Card visuals over DAX measures (`TOPN`). The card centers its value, so its labels are centered too |
-| Monthly evolution | Dual axis: an area for the month, a line for a `WINDOW_AVG` table calculation, and reference lines for four policy changes | One area chart with two series (the shade is turned off for the moving average, a `DATESINPERIOD` measure) and constant lines on the X axis |
-| Rankings | Bars with a top-N filter | Bars with a `RANKX` measure. The end of the axis is another measure, so the label always fits outside the bar |
-| A click filters the page | One filter action per source sheet, listing its target sheets | Native: one report setting makes a click filter the other visuals instead of highlighting them |
-| After the click | Top-N filters are computed before the action: the list shows the overall top 7, filtered, and the "top product" card cannot follow | Measures are computed again in the new context: the top 7 is re-ranked and the card shows the top product of the selection |
-| Map | Filled map with the base layers off: only the countries, over the glass panel | Bing filled map on its dark canvas, colored by conditional formatting |
-| Lines by partner | A label on the last year only, from a calculated field | The same, with a measure that is blank except in the last year, used as a custom label |
-| Treemap | Product group, then chapter, with white labels | By chapter. Power BI writes the labels inside a treemap in the theme's background color, so the gradient uses lighter tones |
-| Heat matrices | Square marks with a continuous palette | Matrix visuals with a background color scale |
-| Biggest changes | The 11 chapters above USD 1 billion | The 7 that changed the most: bars in Power BI do not go below about 20 pixels per category |
-| Share of each mode by year | Stacked bars with a share computed by a `FIXED` expression | 100% stacked columns: the visual computes the share, with no measure |
-| Electricity against fuels | Synchronized dual axis | Combo chart with the secondary axis turned off, so both series share the scale |
+| Panel | Tableau | Power BI | Streamlit |
+|---|---|---|---|
+| Cards | Text sheets. "Top origin" and "top product" are nested `FIXED` expressions that return a single mark | Card visuals over DAX measures (`TOPN`). The card centers its value, so its labels are centered too | HTML tiles filled from the same queries as the rankings. With a filter on, the tile shows the selected origin and its share |
+| Monthly evolution | Dual axis: an area for the month, a line for a `WINDOW_AVG` table calculation, and reference lines for four policy changes | One area chart with two series (the shade is turned off for the moving average, a `DATESINPERIOD` measure) and constant lines on the X axis | One query with a window function (`avg(...) OVER (ORDER BY fecha ROWS BETWEEN 11 PRECEDING AND CURRENT ROW)`), drawn with Plotly |
+| Rankings | Bars with a top-N filter | Bars with a `RANKX` measure. The end of the axis is another measure, so the label always fits outside the bar | `ORDER BY ... DESC` and the first rows. The label is written in the right margin, so it fits on a wide screen and on a phone |
+| A click filters the page | One filter action per source sheet, listing its target sheets | Native: one report setting makes a click filter the other visuals instead of highlighting them | A click on a bar or on the map sets one of two filters that sit above every page and travel in the URL |
+| After the click | Top-N filters are computed before the action: the list shows the overall top 7, filtered, and the "top product" card cannot follow | Measures are computed again in the new context: the top 7 is re-ranked and the card shows the top product of the selection | Every query takes the same `WHERE`, except the one that compares that dimension: it keeps all its rows and highlights the selection |
+| Map | Filled map with the base layers off: only the countries, over the glass panel | Bing filled map on its dark canvas, colored by conditional formatting | Plotly choropleth by ISO code, with no base layers |
+| Lines by partner | A label on the last year only, from a calculated field | The same, with a measure that is blank except in the last year, used as a custom label | A dot and a label on the last year of each line |
+| Evolution of one origin or product group | A panel that shows the item clicked on the map or on the treemap | The same, through cross-filtering | Small multiples: the top six side by side, each with its own scale, and the selected one highlighted |
+| Treemap | Product group, then chapter, with white labels | By chapter. Power BI writes the labels inside a treemap in the theme's background color, so the gradient uses lighter tones | Product group, then chapter, in one tone (size already says how much). A click zooms into a group |
+| Heat matrices | Square marks with a continuous palette | Matrix visuals with a background color scale | Plotly heatmaps. The number in each cell is white or near black, whichever reads better on that cell |
+| Biggest changes | The 11 chapters above USD 1 billion | The 7 that changed the most: bars in Power BI do not go below about 20 pixels per category | The 11 largest chapters of the selection (with no filter, the same 11) |
+| Share of each mode by year | Stacked bars with a share computed by a `FIXED` expression | 100% stacked columns: the visual computes the share, with no measure | Stacked columns from `sum(...) OVER (PARTITION BY year)`. The percentage goes inside only where it fits |
+| Electricity against fuels | Synchronized dual axis | Combo chart with the secondary axis turned off, so both series share the scale | Columns and a line on one axis. The line is labeled only where it is above the columns |
 
 ### What changes when you work with each one
 
-- **Where the logic lives.** In Power BI it lives in the model: a star schema (facts, calendar, origin, product and transport mode) with 57 DAX measures that every visual reuses. In Tableau it is one flat extract and 31 calculated fields, closer to each sheet.
-- **Time windows.** In Power BI "the last 12 months" is a measure over a calendar table, anchored to the last month with data. In Tableau the two 12-month windows come already computed as columns of the summary, which keeps the LOD expressions simple.
-- **Order of operations.** Tableau has a fixed pipeline (context filters, `FIXED`, top-N and dimension filters, table calculations), and a design has to respect it. DAX evaluates each measure in the filter context of its cell, so a click changes everything by default and you write `REMOVEFILTERS` where you do not want it to.
-- **Layout and look.** Both reach the glass design the same way: one background image per page with the panels, titles and brand fonts, and transparent visuals on top. In Power BI a JSON theme styles every visual at once; in Tableau each sheet is formatted on its own, and Tableau Public draws text slightly larger than Desktop, so text needs room.
-- **As code.** Power BI's PBIP format (TMDL and PBIR) is documented. Tableau's `.twb` is XML with no public documentation. In both cases the list of valid properties was read from the installation itself (Tableau's XML schema, Power BI's theme schema) instead of guessed.
-- **Checking the numbers.** Power BI's local model answers DAX queries from outside, so its figures were compared with DuckDB one by one. Tableau Public Desktop has no such door: each page was captured and read.
-- **Publishing.** Tableau Public is free, but everything on it is public and the data can be downloaded. Power BI needs a paid license to share a report.
+- **Where the logic lives.** In Power BI it lives in the model: a star schema (facts, calendar, origin, product and transport mode) with 57 DAX measures that every visual reuses. In Tableau it is one flat extract and 31 calculated fields, closer to each sheet. In Streamlit it is SQL: 14 queries in one module, run by DuckDB over one in-memory table, and the app shows each query next to its chart (the "SQL and data" button).
+- **Time windows.** In Power BI "the last 12 months" is a measure over a calendar table, anchored to the last month with data. In Tableau the two 12-month windows come already computed as columns of the summary, which keeps the LOD expressions simple. In Streamlit two boolean columns are added when the table is loaded, and the queries filter on them.
+- **Order of operations.** Tableau has a fixed pipeline (context filters, `FIXED`, top-N and dimension filters, table calculations), and a design has to respect it. DAX evaluates each measure in the filter context of its cell, so a click changes everything by default and you write `REMOVEFILTERS` where you do not want it to. In SQL nothing is implicit: each query says in its `WHERE` what it is filtered by.
+- **Layout and look.** Tableau and Power BI reach the glass design the same way: one background image per page with the panels, titles and brand fonts, and transparent visuals on top. In Power BI a JSON theme styles every visual at once; in Tableau each sheet is formatted on its own, and Tableau Public draws text slightly larger than Desktop, so text needs room. Streamlit has no canvas: the layout is columns that reflow on a phone, the glass is CSS, and adding a second language and a light theme was a matter of two dictionaries.
+- **As code.** Power BI's PBIP format (TMDL and PBIR) is documented. Tableau's `.twb` is XML with no public documentation. In both cases the list of valid properties was read from the installation itself (Tableau's XML schema, Power BI's theme schema) instead of guessed. The Streamlit app is plain Python, about 1,500 lines in six modules.
+- **Checking the numbers.** Power BI's local model answers DAX queries from outside, so its figures were compared with DuckDB one by one. Tableau Public Desktop has no such door: each page was captured and read. The Streamlit app has 63 tests: they run every page in both languages and compare its SQL with pandas and with the reference figures.
+- **Publishing.** Tableau Public is free, but everything on it is public and the data can be downloaded. Power BI needs a paid license to share a report. Streamlit Community Cloud is free for a public repo, and the data file has to be in that repo: that is why the app reads an aggregate and not the full history.
 
 ### The numbers are the same
 
-`python tableau/cifras_de_referencia.py` computes the key figures again, in SQL with DuckDB. Both dashboards show them: USD 63.4 billion imported in the last 12 months (1.9% less than the 12 before), China as the first origin with 25.3% (5.9 points more than in 2019), 48.3% arriving by sea. After a click on Brazil: USD 13.5 billion (14.3% less), 40.9% of it vehicles and 56.0% by truck.
+`python tableau/cifras_de_referencia.py` computes the key figures again, in SQL with DuckDB. The three dashboards show them: USD 63.4 billion imported in the last 12 months (1.9% less than the 12 before), China as the first origin with 25.3% (5.9 points more than in 2019), 48.3% arriving by sea. After a click on Brazil: USD 13.5 billion (14.3% less), 40.9% of it vehicles and 56.0% by truck.
 
 ### Rebuilding them
 
 ```bash
 pip install -r tableau/requirements.txt
-python tableau/preparar_datos.py      # DuckDB summary as CSV, Hyper and Parquet (needs Data/impo_historico.parquet)
-python tableau/fondos.py              # page backgrounds (needs IBM Plex Sans and Newsreader, from Google Fonts, in tableau/marca/fuentes/)
-python tableau/generar_twb.py         # tableau/importaciones_argentina.twb, for Tableau Public Desktop
-python powerbi/generar_pbip.py        # powerbi/Importaciones_Argentina.pbip, for Power BI Desktop
+python tableau/preparar_datos.py         # DuckDB summary as CSV, Hyper and Parquet (needs Data/impo_historico.parquet)
+python tableau/fondos.py                 # page backgrounds (needs IBM Plex Sans and Newsreader, from Google Fonts, in tableau/marca/fuentes/)
+python tableau/generar_twb.py            # tableau/importaciones_argentina.twb, for Tableau Public Desktop
+python powerbi/generar_pbip.py           # powerbi/Importaciones_Argentina.pbip, for Power BI Desktop
+python streamlit_app/exportar_datos.py   # the table the Streamlit app reads
 ```
 
-`tableau/diseno.py` is the single source of truth for positions, colors and texts: both generators read it, which is why the panels land in the same place. The Power BI generator writes the folder of the summary into the model's `CarpetaDatos` parameter, so run it on your machine and press Refresh the first time you open the project.
+The Streamlit app runs from a fresh clone, because its data file is in the repo:
 
-<sub>Icons by <a href="https://icons8.com">Icons8</a>. Power BI and Tableau are trademarks of their owners.</sub>
+```bash
+pip install -r streamlit_app/requirements.txt
+streamlit run streamlit_app/app.py
+pip install pytest && python -m pytest streamlit_app/tests -q
+```
+
+`tableau/diseno.py` is the single source of truth for positions, colors and texts of the Tableau workbook and the Power BI report: both generators read it, which is why the panels land in the same place. A test checks that the Streamlit app uses the same colors. The Power BI generator writes the folder of the summary into the model's `CarpetaDatos` parameter, so run it on your machine and press Refresh the first time you open the project.
+
+<sub>Icons by <a href="https://icons8.com">Icons8</a>. Power BI, Tableau and Streamlit are trademarks of their owners.</sub>
 
 ## Structure
 
@@ -146,13 +169,20 @@ python powerbi/generar_pbip.py        # powerbi/Importaciones_Argentina.pbip, fo
 |   `-- local working folder, not versioned (see below)
 |-- tableau/
 |   |-- preparar_datos.py              (DuckDB summary: CSV, Hyper extract and Parquet)
-|   |-- diseno.py, fondos.py           (layout, texts and page backgrounds, shared by both dashboards)
+|   |-- diseno.py, fondos.py           (layout, texts and page backgrounds, shared with Power BI)
 |   |-- generar_twb.py                 (writes the Tableau workbook)
-|   |-- cifras_de_referencia.py        (the key figures again, in SQL, to check both dashboards)
+|   |-- cifras_de_referencia.py        (the key figures again, in SQL, to check the three dashboards)
 |   `-- importaciones_argentina.twb    (the generated workbook)
 |-- powerbi/
 |   |-- generar_pbip.py                (writes the model, the measures and the pages)
 |   `-- Importaciones_Argentina.pbip   (the generated project, with its SemanticModel and Report folders)
+|-- streamlit_app/
+|   |-- app.py                         (the app: header, filters and five pages)
+|   |-- consultas.py                   (one SQL query per panel, run by DuckDB)
+|   |-- graficos.py, estilo.py         (Plotly charts and the brand's CSS, dark and light)
+|   |-- textos.py                      (Spanish and English)
+|   |-- exportar_datos.py              (writes datos/importaciones.parquet from the summary)
+|   `-- tests/                         (every page in both languages, and the figures against pandas)
 |-- filtrar_posiciones.py
 |-- posiciones_interes.ejemplo.txt
 |-- requirements.txt
