@@ -1018,16 +1018,24 @@ async function cargarArchivosLocales(files) {
 }
 
 async function cargarUrl(url) {
-  if (!url) return;
+  if (!url) return false;
   setStatus("Conectando a " + url + "...");
   aplicarBtn.disabled = true;
   try {
     await conn.query(`CREATE OR REPLACE VIEW impo AS SELECT * REPLACE (regexp_replace(NOMBRE_IMPORTADOR, '([A-Z])\\?([A-Z ])', '\\1Ñ\\2', 'g') AS NOMBRE_IMPORTADOR) FROM read_parquet('${esc(url)}')`);
     setStatus("Listo: fuente remota conectada. Aplicá filtros o corré SQL.", "ok");
     fuenteConectada();
+    return true;
   } catch (err) {
     setStatus("No se pudo conectar: " + (err.message || err), "error");
+    return false;
   }
+}
+
+// El ejemplo es chico: se muestra ya consultado, sin esperar a "Aplicar filtros".
+async function cargarDemo() {
+  dataUrlEl.value = DEMO_URL;
+  if (await cargarUrl(DEMO_URL)) await aplicarFiltros();
 }
 
 function construirFiltro() {
@@ -1517,10 +1525,7 @@ fileInputEl.addEventListener("change", (e) => {
   if (files.length) cargarArchivosLocales(files);
 });
 loadUrlBtn.addEventListener("click", () => cargarUrl(dataUrlEl.value.trim()));
-loadDemoBtn.addEventListener("click", () => {
-  dataUrlEl.value = DEMO_URL;
-  cargarUrl(DEMO_URL);
-});
+loadDemoBtn.addEventListener("click", cargarDemo);
 aplicarBtn.addEventListener("click", aplicarFiltros);
 limpiarBtn.addEventListener("click", () => {
   periodoDesdeEl.value = "";
@@ -1564,8 +1569,7 @@ initDb()
     if (dataParam) {
       await cargarUrl(dataParam);
     } else if (params.get("demo") === "1") {
-      dataUrlEl.value = DEMO_URL;
-      await cargarUrl(DEMO_URL);
+      await cargarDemo();
     } else {
       setStatus("Listo. Probá con los datos de ejemplo o elegí un archivo Parquet local.");
     }

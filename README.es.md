@@ -70,7 +70,7 @@ Las importaciones de Argentina de 2019 a 2026, armadas tres veces: en Tableau, e
   </tr>
 </table>
 
-Cada GIF hace el mismo recorrido: el panorama, un clic en Brasil (toda la página pasa a ser Brasil), orígenes, productos, logística y método. El informe de Power BI no está publicado en la web porque compartirlo pide una licencia paga: queda acá como proyecto, para que cualquiera lo abra. La app de Streamlit se duerme si nadie la usa y tarda unos segundos en despertarse.
+Cada GIF hace el mismo recorrido: el panorama, un clic en Brasil (toda la página pasa a ser Brasil), orígenes, productos, logística y método. El informe de Power BI no está publicado en la web: compartirlo en privado pide una licencia paga, y «Publicar en la web» lo tiene que habilitar un administrador. Queda acá como proyecto, para que cualquiera lo abra. La app de Streamlit se duerme si nadie la usa y tarda unos segundos en despertarse.
 
 ### De unos 710 GiB de texto a un archivo de 5 MB
 
@@ -112,7 +112,7 @@ La energía eléctrica (NCM 2716) queda afuera: sus declaraciones suman unos USD
 - **El diseño.** Tableau y Power BI llegan al vidrio de la misma manera: una imagen de fondo por página con los paneles, los títulos y las tipografías de la marca, y los visuales transparentes encima. En Power BI un tema en JSON le da estilo a todos los visuales de una vez; en Tableau cada hoja se formatea por separado, y Tableau Public dibuja el texto algo más grande que Desktop, así que hay que dejarle margen. Streamlit no tiene lienzo: el diseño son columnas que se reacomodan en un teléfono, el vidrio es CSS, y sumar un segundo idioma y un tema claro fue cuestión de dos diccionarios.
 - **Como código.** El formato PBIP de Power BI (TMDL y PBIR) está documentado. El `.twb` de Tableau es un XML sin documentación pública. En los dos casos, la lista de propiedades válidas se leyó de la propia instalación (el esquema XML de Tableau, el esquema de temas de Power BI) en vez de adivinarla. La app de Streamlit es Python común, unas 1.500 líneas en seis módulos.
 - **Verificar los números.** El modelo local de Power BI responde consultas DAX desde afuera, así que sus cifras se compararon con DuckDB una por una. Tableau Public Desktop no tiene esa puerta: se capturó y se leyó cada página. La app de Streamlit tiene 63 pruebas: corren todas las páginas en los dos idiomas y comparan su SQL con pandas y con las cifras de referencia.
-- **Publicar.** Tableau Public es gratis, pero todo lo que está ahí es público y los datos se pueden bajar. Power BI pide una licencia paga para compartir un informe. Streamlit Community Cloud es gratis para un repo público, y el archivo de datos tiene que estar en ese repo: por eso la app lee un agregado y no el histórico completo.
+- **Publicar.** Tableau Public es gratis, pero todo lo que está ahí es público, y los datos se pueden bajar salvo que el autor lo desactive. En Power BI, compartir un informe en privado pide una licencia paga, y «Publicar en la web» lo deja a la vista de cualquiera y lo tiene que habilitar un administrador. Streamlit Community Cloud es gratis para un repo público, y el archivo de datos tiene que estar en ese repo: por eso la app lee un agregado y no el histórico completo.
 
 ### Los números son los mismos
 
